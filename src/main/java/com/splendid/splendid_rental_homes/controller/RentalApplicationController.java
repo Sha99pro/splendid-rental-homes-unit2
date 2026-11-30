@@ -1,5 +1,6 @@
 package com.splendid.splendid_rental_homes.controller;
 
+import com.splendid.splendid_rental_homes.dto.RentalApplicationStatusRequest;
 import com.splendid.splendid_rental_homes.model.Property;
 import com.splendid.splendid_rental_homes.model.RentalApplication;
 import com.splendid.splendid_rental_homes.model.User;
@@ -33,6 +34,18 @@ public class RentalApplicationController {
     @GetMapping("/{id}")
     public RentalApplication getRentalApplicationById(@PathVariable int id) {
         return rentalApplicationRepository.findById(id).orElse(null);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteRentalApplication(@PathVariable int id) {
+        rentalApplicationRepository.deleteById(id);
+    }
+
+    @PutMapping ("/{id}/status")
+    public RentalApplication updateRentalApplicationStatus(@PathVariable int id, @RequestBody RentalApplicationStatusRequest request) {
+        RentalApplication rentalApplication = rentalApplicationRepository.findById(id).orElseThrow(() -> new RuntimeException("Rental application not found"));
+        rentalApplication.setStatus(request.getStatus());
+        return rentalApplicationRepository.save(rentalApplication);
     }
 
     @PostMapping
