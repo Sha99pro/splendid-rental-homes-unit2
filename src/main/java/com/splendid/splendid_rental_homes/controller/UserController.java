@@ -1,5 +1,6 @@
 package com.splendid.splendid_rental_homes.controller;
 
+import com.splendid.splendid_rental_homes.dto.UserResponseDTO;
 import com.splendid.splendid_rental_homes.model.User;
 import com.splendid.splendid_rental_homes.repository.UserRepository;
 import org.springframework.web.bind.annotation.*;
@@ -16,22 +17,32 @@ public class UserController {
     }
 
     @GetMapping
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
+    public List<UserResponseDTO> getAllUsers() {
+        return userRepository.findAll()
+                .stream()
+                .map(UserResponseDTO::fromUser)
+                .toList();
     }
 
     @GetMapping("/{id}")
-    public User getUserById(@PathVariable int id) {
-        return userRepository.findById(id).orElse(null);
+    public UserResponseDTO getUserById(@PathVariable int id) {
+        User user = userRepository.findById(id).orElse(null);
+
+        if (user == null) {
+            return null;
+        }
+
+        return UserResponseDTO.fromUser(user);
     }
 
     @PostMapping
-    public User addUser(@RequestBody User user) {
-        return userRepository.save(user);
+    public UserResponseDTO addUser(@RequestBody User user) {
+        User savedUser = userRepository.save(user);
+        return UserResponseDTO.fromUser(savedUser);
     }
 
     @PutMapping("/{id}")
-    public User updateUser(@PathVariable int id, @RequestBody User updatedUser) {
+    public UserResponseDTO updateUser(@PathVariable int id, @RequestBody User updatedUser) {
         User existingUser = userRepository.findById(id).orElse(null);
         if (existingUser == null) {
             return null;
@@ -44,7 +55,8 @@ public class UserController {
         existingUser.setPhone(updatedUser.getPhone());
         existingUser.setRole(updatedUser.getRole());
 
-        return userRepository.save(existingUser);
+        User savedUser = userRepository.save(existingUser);
+        return UserResponseDTO.fromUser(savedUser);
     }
 
     @DeleteMapping("/{id}")
