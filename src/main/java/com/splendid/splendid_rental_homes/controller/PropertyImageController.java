@@ -36,5 +36,31 @@ public class PropertyImageController {
         return propertyImageRepository.findByPropertyId(propertyId);
     }
 
+    @GetMapping("/{id}")
+    public PropertyImage getPropertyImageById(@PathVariable int id) {
+        return propertyImageRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Property image not found"));
+    }
+
+    @PutMapping("/{id}")
+    public PropertyImage updatePropertyImage(@PathVariable int id, @RequestBody PropertyImageRequest request) {
+        PropertyImage existingPropertyImage = propertyImageRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Property image not found"));
+
+        Property property = propertyRepository.findById(request.getPropertyId())
+                .orElseThrow(() -> new RuntimeException("Property not found"));
+
+        existingPropertyImage.setProperty(property);
+        existingPropertyImage.setImageUrl(request.getImageUrl());
+
+        return propertyImageRepository.save(existingPropertyImage);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deletePropertyImage(@PathVariable int id) {
+        PropertyImage propertyImage = propertyImageRepository.findById(id).orElseThrow(() -> new RuntimeException("Property image not found"));
+        propertyImageRepository.delete(propertyImage);
+    }
+
 
 }
