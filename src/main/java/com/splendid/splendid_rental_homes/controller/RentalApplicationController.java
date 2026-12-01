@@ -36,6 +36,16 @@ public class RentalApplicationController {
         return rentalApplicationRepository.findById(id).orElse(null);
     }
 
+    @GetMapping("/landlord/{landlordId}")
+    public List<RentalApplication> getRentalApplicationsByLandlordId(@PathVariable int landlordId) {
+        return rentalApplicationRepository.findByPropertyLandlordId(landlordId);
+    }
+
+    @GetMapping("/tenant/{applicantId}")
+    public List<RentalApplication> getRentalApplicationsByTenant(@PathVariable int applicantId) {
+        return rentalApplicationRepository.findByApplicantId(applicantId);
+    }
+
     @DeleteMapping("/{id}")
     public void deleteRentalApplication(@PathVariable int id) {
         rentalApplicationRepository.deleteById(id);
