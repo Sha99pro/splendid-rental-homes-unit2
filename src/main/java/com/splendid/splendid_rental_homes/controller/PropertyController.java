@@ -1,4 +1,5 @@
 package com.splendid.splendid_rental_homes.controller;
+import com.splendid.splendid_rental_homes.dto.PropertyResponseDTO;
 import com.splendid.splendid_rental_homes.model.User;
 import com.splendid.splendid_rental_homes.repository.UserRepository;
 import com.splendid.splendid_rental_homes.model.Property;
@@ -20,27 +21,36 @@ public class PropertyController {
     }
 
     @GetMapping
-    public List<Property> getAllProperties() {
-        return propertyRepository.findAll();
+    public List<PropertyResponseDTO> getAllProperties() {
+        return propertyRepository.findAll().stream()
+                .map(PropertyResponseDTO::fromProperty)
+                .toList();
     }
 
     @GetMapping("/{id}")
-    public Property getPropertyById(@PathVariable int id) {
-        return propertyRepository.findById(id).orElse(null);
+    public PropertyResponseDTO getPropertyById(@PathVariable int id) {
+        Property property = propertyRepository.findById(id).orElse(null);
+        if (property == null) {
+            return null;
+        }
+        return PropertyResponseDTO.fromProperty(property);
     }
 
     @PostMapping
-    public Property addProperty(@RequestBody Property property) {
+    public PropertyResponseDTO addProperty(@RequestBody Property property) {
         User landlord = userRepository.findById(property.getLandlord().getId()).orElse(null);
         if (landlord == null) {
             return null;
         }
         property.setLandlord(landlord);
-        return propertyRepository.save(property);
+
+        Property savedProperty = propertyRepository.save(property);
+        return PropertyResponseDTO.fromProperty(savedProperty);
+
     }
 
     @PutMapping("/{id}")
-    public Property updateProperty(@PathVariable int id, @RequestBody Property updatedProperty) {
+    public PropertyResponseDTO updateProperty(@PathVariable int id, @RequestBody Property updatedProperty) {
         Property existingProperty = propertyRepository.findById(id).orElse(null);
         if (existingProperty == null) {
             return null;
@@ -62,7 +72,8 @@ public class PropertyController {
         }
 
         existingProperty.setLandlord(landlord);
-        return propertyRepository.save(existingProperty);
+        Property updatedSavedProperty = propertyRepository.save(existingProperty);
+        return PropertyResponseDTO.fromProperty(updatedSavedProperty);
     }
 
     @DeleteMapping("/{id}")

@@ -9,6 +9,7 @@ import com.splendid.splendid_rental_homes.repository.RentalApplicationRepository
 import com.splendid.splendid_rental_homes.repository.UserRepository;
 import org.springframework.web.bind.annotation.*;
 import com.splendid.splendid_rental_homes.dto.RentalApplicationRequest;
+import com.splendid.splendid_rental_homes.dto.RentalApplicationResponseDTO;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -27,23 +28,33 @@ public class RentalApplicationController {
     }
 
     @GetMapping
-    public List<RentalApplication> getAllRentalApplications() {
-        return rentalApplicationRepository.findAll();
+    public List<RentalApplicationResponseDTO> getAllRentalApplications() {
+        return rentalApplicationRepository.findAll().stream()
+                .map(RentalApplicationResponseDTO::fromRentalApplication)
+                .toList();
     }
 
     @GetMapping("/{id}")
-    public RentalApplication getRentalApplicationById(@PathVariable int id) {
-        return rentalApplicationRepository.findById(id).orElse(null);
+    public RentalApplicationResponseDTO getRentalApplicationById(@PathVariable int id) {
+        RentalApplication rentalApplication = rentalApplicationRepository.findById(id).orElse(null);
+        if (rentalApplication == null) {
+            return null;
+        }
+        return RentalApplicationResponseDTO.fromRentalApplication(rentalApplication);
     }
 
     @GetMapping("/landlord/{landlordId}")
-    public List<RentalApplication> getRentalApplicationsByLandlordId(@PathVariable int landlordId) {
-        return rentalApplicationRepository.findByPropertyLandlordId(landlordId);
+    public List<RentalApplicationResponseDTO> getRentalApplicationsByLandlordId(@PathVariable int landlordId) {
+        return rentalApplicationRepository.findByPropertyLandlordId(landlordId).stream()
+                .map(RentalApplicationResponseDTO::fromRentalApplication)
+                .toList();
     }
 
     @GetMapping("/tenant/{applicantId}")
-    public List<RentalApplication> getRentalApplicationsByTenant(@PathVariable int applicantId) {
-        return rentalApplicationRepository.findByApplicantId(applicantId);
+    public List<RentalApplicationResponseDTO> getRentalApplicationsByTenant(@PathVariable int applicantId) {
+        return rentalApplicationRepository.findByApplicantId(applicantId).stream()
+                .map(RentalApplicationResponseDTO::fromRentalApplication)
+                .toList();
     }
 
     @DeleteMapping("/{id}")
@@ -52,14 +63,16 @@ public class RentalApplicationController {
     }
 
     @PutMapping ("/{id}/status")
-    public RentalApplication updateRentalApplicationStatus(@PathVariable int id, @RequestBody RentalApplicationStatusRequest request) {
+    public RentalApplicationResponseDTO updateRentalApplicationStatus(@PathVariable int id, @RequestBody RentalApplicationStatusRequest request) {
         RentalApplication rentalApplication = rentalApplicationRepository.findById(id).orElseThrow(() -> new RuntimeException("Rental application not found"));
         rentalApplication.setStatus(request.getStatus());
-        return rentalApplicationRepository.save(rentalApplication);
+        RentalApplication updatedApplication = rentalApplicationRepository.save(rentalApplication);
+
+        return RentalApplicationResponseDTO.fromRentalApplication(updatedApplication);
     }
 
     @PostMapping
-    public RentalApplication addRentalApplication(@RequestBody RentalApplicationRequest request) {
+    public RentalApplicationResponseDTO addRentalApplication(@RequestBody RentalApplicationRequest request) {
         Property property = propertyRepository.findById(request.getPropertyId()).orElseThrow(() -> new RuntimeException("Property not found"));
 
         User applicant = userRepository.findById(request.getApplicantId()).orElseThrow(() -> new RuntimeException("Applicant not found"));
@@ -79,10 +92,8 @@ public class RentalApplicationController {
         rentalApplication.setSubmittedAt(LocalDateTime.now());
         rentalApplication.setActiveApplicationKey(1);
 
-        return rentalApplicationRepository.save(rentalApplication);
+        RentalApplication savedApplication = rentalApplicationRepository.save(rentalApplication);
+
+        return RentalApplicationResponseDTO.fromRentalApplication(rentalApplication);
     }
-
-
-
-
 }
