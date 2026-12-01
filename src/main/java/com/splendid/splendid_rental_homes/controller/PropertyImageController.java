@@ -1,5 +1,6 @@
 package com.splendid.splendid_rental_homes.controller;
 
+import com.splendid.splendid_rental_homes.dto.PropertyImageResponseDTO;
 import com.splendid.splendid_rental_homes.model.Property;
 import com.splendid.splendid_rental_homes.dto.PropertyImageRequest;
 import com.splendid.splendid_rental_homes.model.PropertyImage;
@@ -21,29 +22,41 @@ public class PropertyImageController {
     }
 
     @PostMapping
-    public PropertyImage addPropertyImage(@RequestBody PropertyImageRequest request) {
+    public PropertyImageResponseDTO addPropertyImage(@RequestBody PropertyImageRequest request) {
         Property property =  propertyRepository.findById(request.getPropertyId()).orElseThrow(() -> new RuntimeException("Property not found"));
 
         PropertyImage propertyImage = new PropertyImage();
         propertyImage.setProperty(property);
         propertyImage.setImageUrl(request.getImageUrl());
 
-        return propertyImageRepository.save(propertyImage);
+        PropertyImage savedImage = propertyImageRepository.save(propertyImage);
+        return PropertyImageResponseDTO.fromPropertyImage(savedImage);
+    }
+
+    @GetMapping
+    public List<PropertyImageResponseDTO> getAllPropertyImages() {
+        return propertyImageRepository.findAll().stream()
+                .map(PropertyImageResponseDTO::fromPropertyImage)
+                .toList();
     }
 
     @GetMapping("/property/{propertyId}")
-    public List<PropertyImage> getPropertyImages(@PathVariable int propertyId) {
-        return propertyImageRepository.findByPropertyId(propertyId);
+    public List<PropertyImageResponseDTO> getPropertyImages(@PathVariable int propertyId) {
+        return propertyImageRepository.findByPropertyId(propertyId).stream()
+                .map(PropertyImageResponseDTO::fromPropertyImage)
+                .toList();
     }
 
     @GetMapping("/{id}")
-    public PropertyImage getPropertyImageById(@PathVariable int id) {
-        return propertyImageRepository.findById(id)
+    public PropertyImageResponseDTO getPropertyImageById(@PathVariable int id) {
+        PropertyImage propertyImage = propertyImageRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Property image not found"));
+
+        return PropertyImageResponseDTO.fromPropertyImage(propertyImage);
     }
 
     @PutMapping("/{id}")
-    public PropertyImage updatePropertyImage(@PathVariable int id, @RequestBody PropertyImageRequest request) {
+    public PropertyImageResponseDTO updatePropertyImage(@PathVariable int id, @RequestBody PropertyImageRequest request) {
         PropertyImage existingPropertyImage = propertyImageRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Property image not found"));
 
@@ -53,7 +66,9 @@ public class PropertyImageController {
         existingPropertyImage.setProperty(property);
         existingPropertyImage.setImageUrl(request.getImageUrl());
 
-        return propertyImageRepository.save(existingPropertyImage);
+        PropertyImage updatedImage = propertyImageRepository.save(existingPropertyImage);
+
+        return PropertyImageResponseDTO.fromPropertyImage(updatedImage);
     }
 
     @DeleteMapping("/{id}")
