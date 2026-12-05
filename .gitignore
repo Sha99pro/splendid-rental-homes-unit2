@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+react-front-end-app/node_modules/
+react-front-end-app/dist/
