@@ -15,6 +15,13 @@ public class Property {
     private String state;
     private String zipCode;
     private double rent;
+    private String propertyType;
+    private Integer squareFeet;
+    private String title;
+    private String amenities;
+    private double securityDeposit;
+    private double applicationFee;
+    private String leaseTerm;
     private int bedrooms;
     private double bathrooms;
     private String description;
@@ -27,12 +34,20 @@ public class Property {
     public Property() {
     }
 
-    public Property(String address, String city, String state, String zipCode, double rent, int bedrooms, double bathrooms, String description, boolean available, User landlord) {
+    public Property(String address, String city, String state, String zipCode, double rent, String propertyType, Integer squareFeet, String title,
+                    String amenities, double securityDeposit, double applicationFee, String leaseTerm, int bedrooms, double bathrooms, String description, boolean available, User landlord) {
         this.address = address;
         this.city = city;
         this.state = state;
         this.zipCode = zipCode;
         this.rent = rent;
+        this.propertyType = propertyType;
+        this.squareFeet = squareFeet;
+        this.title = title;
+        this.amenities = amenities;
+        this.securityDeposit = securityDeposit;
+        this.applicationFee = applicationFee;
+        this.leaseTerm = leaseTerm;
         this.bedrooms = bedrooms;
         this.bathrooms = bathrooms;
         this.description = description;
@@ -79,6 +94,61 @@ public class Property {
 
     public void setZipCode(String zipCode) {
         this.zipCode = zipCode;
+    }
+    public String getPropertyType() {
+        return propertyType;
+    }
+
+    public void setPropertyType(String propertyType) {
+        this.propertyType = propertyType;
+    }
+
+    public Integer getSquareFeet() {
+        return squareFeet;
+    }
+
+    public void setSquareFeet(Integer squareFeet) {
+        this.squareFeet = squareFeet;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getAmenities() {
+        return amenities;
+    }
+
+    public void setAmenities(String amenities) {
+        this.amenities = amenities;
+    }
+
+    public double getSecurityDeposit() {
+        return securityDeposit;
+    }
+
+    public void setSecurityDeposit(double securityDeposit) {
+        this.securityDeposit = securityDeposit;
+    }
+
+    public double getApplicationFee() {
+        return applicationFee;
+    }
+
+    public void setApplicationFee(double applicationFee) {
+        this.applicationFee = applicationFee;
+    }
+
+    public String getLeaseTerm() {
+        return leaseTerm;
+    }
+
+    public void setLeaseTerm(String leaseTerm) {
+        this.leaseTerm = leaseTerm;
     }
 
     public double getRent() {
