@@ -614,7 +614,7 @@ export default function Properties() {
     }
 
     const matchesLocation = location === "All" || property.city === location;
-    const matchesHomeType = homeType === "All" || property.type === homeType;
+    const matchesHomeType = homeType === "All" || property.propertyType === homeType;
     const matchesBedrooms =
       bedrooms === "All" || property.bedrooms === Number(bedrooms);
     const matchesBathrooms =
@@ -662,7 +662,7 @@ export default function Properties() {
           onChange={(event) => setHomeType(event.target.value)}
         >
           <option value="All">Home Type</option>
-          <option value="Single Family Home">Single Family Home</option>
+          <option value="Single-family home">Single Family Home</option>
           <option value="Apartment">Apartment</option>
           <option value="Townhome">Townhome</option>
           <option value="Condo">Condo</option>
