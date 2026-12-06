@@ -578,7 +578,24 @@ export default function Properties() {
   useEffect(() => {
     fetch("http://localhost:8080/properties")
       .then((response) => response.json())
-      .then((data) => setProperties(data))
+      .then(async (data) => {
+        const propertiesWithImages = await Promise.all(
+          data.map(async (property) => {
+            const imageResponse = await fetch(
+              `http://localhost:8080/property-images/property/${property.id}`,
+            );
+
+            const images = await imageResponse.json();
+
+            return {
+              ...property,
+              images: images.map((image) => image.imageUrl),
+            };
+          }),
+        );
+
+        setProperties(propertiesWithImages);
+      })
       .catch((error) => console.error("Error loading properties:", error));
   }, []);
 
