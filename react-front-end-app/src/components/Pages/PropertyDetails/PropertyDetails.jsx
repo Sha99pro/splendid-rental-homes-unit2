@@ -1,17 +1,50 @@
-import { properties } from "../Properties/Properties";
-import { useParams } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
 import "./PropertyDetails.css";
 
 export default function PropertyDetails() {
   const { id } = useParams();
 
-  const property = properties.find((property) => property.id === Number(id));
+  const [property, setProperty] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  if (!property) {
+  useEffect(() => {
+    fetch(`http://localhost:8080/properties/${id}`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Property not found");
+        }
+        return response.json();
+      })
+      .then(async (data) => {
+        const imageResponse = await fetch(
+          `http://localhost:8080/property-images/property/${id}`,
+        );
+
+        if (!imageResponse.ok) {
+          throw new Error("Unable to load property images");
+        }
+
+        const images = await imageResponse.json();
+
+        setProperty({
+          ...data,
+          images: images.map((image) => image.imageUrl),
+        });
+      })
+      .catch((error) => setError(error.message))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  if (loading) {
+    return <p>Loading property details...</p>;
+  }
+
+  if (error || !property) {
     return (
       <main>
-        <h2>The property you searching is not found.</h2>
+        <h2>{error || "The property you are searching for was not found."}</h2>
         <Link to="/properties">Back to properties</Link>
       </main>
     );
@@ -21,20 +54,39 @@ export default function PropertyDetails() {
     <main className="property-details-page">
       {/*Main Image*/}
       <div className="main-property-image">
-        <img src={property.images[0]} alt={property.title} />
+        <img
+          src={
+            property.images?.[0] ||
+            `${import.meta.env.BASE_URL}images/house1/1.jpg`
+          }
+          alt={property.title || property.address}
+        />
       </div>
 
       <section className="property-information">
-        <strong>
-          <h1>{property.title}</h1>
-        </strong>
+        <h1>{property.title || property.address}</h1>
+
         <p>
-          <strong>{property.type}</strong>
+          {property.address}, {property.city}, {property.state}{" "}
+          {property.zipCode}
         </p>
-        <p>{property.address}</p>
-        <p>{property.rent}</p>
-        {property.bedrooms} Bedrooms |{property.bathrooms} bathrooms |
-        {property.sqft} sqft
+
+        <p>
+          <strong>
+            {"$"}
+            {property.rent} / month
+          </strong>
+        </p>
+
+        <p>
+          {property.propertyType} | {property.squareFeet} sqft
+        </p>
+
+        <p>
+          {property.bedrooms} Bedrooms | {property.bathrooms} Bathrooms
+        </p>
+
+        <p>{property.available ? "Available" : "Not Available"}</p>
       </section>
 
       <div>
@@ -45,9 +97,12 @@ export default function PropertyDetails() {
       <section className="property-amenities">
         <h2>Amenities</h2>
         <ul>
-          {property.amenities.map((amenity, index) => (
-            <li key={index}> {amenity} </li>
-          ))}
+          {(property.amenities || "")
+            .split(",")
+            .filter((amenity) => amenity.trim() !== "")
+            .map((amenity, index) => (
+              <li key={index}>{amenity.trim()}</li>
+            ))}
         </ul>
       </section>
 
@@ -81,29 +136,37 @@ export default function PropertyDetails() {
         <h2> Contact landlord</h2>
         <p>
           <strong>Name: </strong>
-          {property.landlord}
+          {property.landlordFirstName} {property.landlordLastName}
         </p>
         <p>
           <strong>Email: </strong>
-          {property.email}
+          {property.landlordEmail}
         </p>
         <p>
           <strong>Ph# </strong>
-          {property.phone}
+          {property.landlordPhone || "Not provided"}
         </p>
       </section>
 
-      {/* Rental info*/}
-      <p>
-        <strong>Security Deposit:</strong> ${property.deposit}
-      </p>
-      <p>
-        <strong>Application Fee:</strong> ${property.applicationFee}
-      </p>
-      <p>
-        <strong>Lease term: </strong>
-        {property.leaseTerm}
-      </p>
+      {/* Rental info */}
+      <section className="rental-information">
+        <p>
+          <strong>Security Deposit: </strong>
+          {"$"}
+          {property.securityDeposit}
+        </p>
+
+        <p>
+          <strong>Application Fee: </strong>
+          {"$"}
+          {property.applicationFee}
+        </p>
+
+        <p>
+          <strong>Lease Term: </strong>
+          {property.leaseTerm}
+        </p>
+      </section>
 
       <Link className="back-to-properties" to="/properties">
         Back to Properties
