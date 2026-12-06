@@ -552,7 +552,7 @@ export default function ApplicationForm() {
             </label>
 
             <p>If Yes, When & Why</p>
-            <textarea maxLength="250" Placeholder="Enter here"></textarea>
+            <textarea maxLength="250" placeholder="Enter here"></textarea>
 
             <p>Have you ever been convicted of a felony?</p>
             <label>
@@ -565,7 +565,7 @@ export default function ApplicationForm() {
             </label>
 
             <p>If Yes, When & Why</p>
-            <textarea maxLength="250" Placeholder="Enter here"></textarea>
+            <textarea maxLength="250" placeholder="Enter here"></textarea>
 
             <p> Have you ever filed for bankruptcy</p>
             <label>
@@ -578,7 +578,7 @@ export default function ApplicationForm() {
             </label>
 
             <p>If Yes, When & Why</p>
-            <textarea maxLength="250" Placeholder="Enter here"></textarea>
+            <textarea maxLength="250" placeholder="Enter here"></textarea>
 
             <p> Do you currently smoke?</p>
             <label>
@@ -603,7 +603,7 @@ export default function ApplicationForm() {
             <p> If yes, please list each Type, Breed & Approx.Weight</p>
             <textarea
               maxlength="200"
-              Placeholder="Enter Type, Breed, Weight here"
+              placeholder="Enter Type, Breed, Weight here"
               required
             ></textarea>
 
