@@ -34,3 +34,8 @@ build/
 
 react-front-end-app/node_modules/
 react-front-end-app/dist/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
