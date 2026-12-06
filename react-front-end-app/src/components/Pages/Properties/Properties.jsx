@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PropertyCard from "../PropertyCard/PropertyCard";
 import "./Properties.css";
 
@@ -568,11 +568,19 @@ const RENT_FILTER = Object.freeze({
 });
 
 export default function Properties() {
+  const [properties, setProperties] = useState([]);
   const [rent, setRent] = useState(RENT_FILTER.ALL);
   const [homeType, setHomeType] = useState("All");
   const [bedrooms, setBedrooms] = useState("All");
   const [bathrooms, setBathrooms] = useState("All");
   const [location, setLocation] = useState("All");
+
+  useEffect(() => {
+    fetch("http://localhost:8080/properties")
+      .then((response) => response.json())
+      .then((data) => setProperties(data))
+      .catch((error) => console.error("Error loading properties:", error));
+  }, []);
 
   const filteredProperties = properties.filter((property) => {
     let matchesRent = true;
@@ -619,9 +627,9 @@ export default function Properties() {
           onChange={(event) => setLocation(event.target.value)}
         >
           <option value="All">All Locations</option>
-          <option value="Lake Saint Louis, MO">Lake Saint Louis, MO</option>
+          <option value="Lake St. Louis">Lake Saint Louis, MO</option>
           <option value="Wentzville, MO">Wentzville, MO</option>
-          <option value="O'fallon, MO">O'fallon, MO</option>
+          <option value="O'Fallon">O'Fallon, MO</option>
           <option value="Saint Peters, MO">Saint Peters, MO</option>
         </select>
 
