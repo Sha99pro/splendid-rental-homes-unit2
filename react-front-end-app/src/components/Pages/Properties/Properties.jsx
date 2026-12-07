@@ -569,6 +569,8 @@ const RENT_FILTER = Object.freeze({
 
 export default function Properties() {
   const [properties, setProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [rent, setRent] = useState(RENT_FILTER.ALL);
   const [homeType, setHomeType] = useState("All");
   const [bedrooms, setBedrooms] = useState("All");
@@ -585,13 +587,22 @@ export default function Properties() {
 
   useEffect(() => {
     fetch("http://localhost:8080/properties")
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Unable to load properties.");
+        }
+        return response.json();
+      })
       .then(async (data) => {
         const propertiesWithImages = await Promise.all(
           data.map(async (property) => {
             const imageResponse = await fetch(
               `http://localhost:8080/property-images/property/${property.id}`,
             );
+
+            if (!imageResponse.ok) {
+              return { ...property, images: [] };
+            }
 
             const images = await imageResponse.json();
 
@@ -604,7 +615,12 @@ export default function Properties() {
 
         setProperties(propertiesWithImages);
       })
-      .catch((error) => console.error("Error loading properties:", error));
+      .catch(() => {
+        setError("Unable to load properties. Please try again later.");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   const filteredProperties = properties.filter((property) => {
@@ -698,28 +714,36 @@ export default function Properties() {
           <option value="3">3 bath</option>
         </select>
 
-        <button type="button" onClick={clearFilters}> Clear Filters</button>
+        <button type="button" onClick={clearFilters}>
+          {" "}
+          Clear Filters
+        </button>
       </div>
 
       {/* Number of listings */}
-      <h2>
-        {filteredProperties.length} out of {properties.length} listings
-      </h2>
+      {loading ? (
+        <p>Loading properties...</p>
+      ) : error ? (
+        <p>{error}</p>
+      ) : (
+        <>
+          <h2>
+            {filteredProperties.length} out of {properties.length} listings
+          </h2>
 
-      {/* Property Card child component use */}
-      <div className="property-grid">
-        {filteredProperties.map((property) => (
-          <PropertyCard key={property.id} property={property} />
-        ))}
-      </div>
+          <div className="property-grid">
+            {filteredProperties.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
+          </div>
 
-      {/* No results */}
-
-      {filteredProperties.length === 0 && (
-        <div className="no-results">
-          <h2> No results found</h2>
-          <p> Change searching. </p>
-        </div>
+          {filteredProperties.length === 0 && (
+            <div className="no-results">
+              <h2>No results found</h2>
+              <p>Change searching.</p>
+            </div>
+          )}
+        </>
       )}
     </main>
   );
