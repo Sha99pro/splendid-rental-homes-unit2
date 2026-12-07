@@ -1,5 +1,6 @@
 package com.splendid.splendid_rental_homes.controller;
 
+import org.springframework.web.bind.annotation.CrossOrigin;
 import com.splendid.splendid_rental_homes.dto.RentalApplicationStatusRequest;
 import com.splendid.splendid_rental_homes.model.Property;
 import com.splendid.splendid_rental_homes.model.RentalApplication;
@@ -14,6 +15,7 @@ import com.splendid.splendid_rental_homes.dto.RentalApplicationResponseDTO;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/rental-applications")
 public class RentalApplicationController {
