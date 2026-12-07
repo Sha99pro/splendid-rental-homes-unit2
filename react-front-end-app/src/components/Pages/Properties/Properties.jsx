@@ -575,6 +575,14 @@ export default function Properties() {
   const [bathrooms, setBathrooms] = useState("All");
   const [location, setLocation] = useState("All");
 
+  const clearFilters = () => {
+    setRent("All");
+    setHomeType("All");
+    setBedrooms("All");
+    setBathrooms("All");
+    setLocation("All");
+  };
+
   useEffect(() => {
     fetch("http://localhost:8080/properties")
       .then((response) => response.json())
@@ -614,7 +622,8 @@ export default function Properties() {
     }
 
     const matchesLocation = location === "All" || property.city === location;
-    const matchesHomeType = homeType === "All" || property.propertyType === homeType;
+    const matchesHomeType =
+      homeType === "All" || property.propertyType === homeType;
     const matchesBedrooms =
       bedrooms === "All" || property.bedrooms === Number(bedrooms);
     const matchesBathrooms =
@@ -688,6 +697,8 @@ export default function Properties() {
           <option value="2.5">2.5 bath</option>
           <option value="3">3 bath</option>
         </select>
+
+        <button type="button" onClick={clearFilters}> Clear Filters</button>
       </div>
 
       {/* Number of listings */}
