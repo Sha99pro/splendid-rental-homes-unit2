@@ -1,7 +1,39 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./TenantDashboard.css";
 
 export default function TenantDashboard() {
+  const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch("http://localhost:8080/rental-applications/tenant/7")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to load applications");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        setApplications(data);
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error("Error loading applications:", error);
+        setError("Unable to load your applications. Please try again.");
+        setLoading(false);
+      });
+  }, []);
+
+  const approvedCount = applications.filter(
+    (application) => application.status === "Approved",
+  ).length;
+
+  const pendingCount = applications.filter(
+    (application) => application.status === "Pending",
+  ).length;
+
   return (
     <div className="tenant-dashboard">
       <div className="dashboard-header">
@@ -10,62 +42,70 @@ export default function TenantDashboard() {
           <p>Welcome back!</p>
         </div>
       </div>
-       {/* applications status details*/}
+
       <div className="summary-cards">
         <div className="summary-card">
           <h3>Approved</h3>
-          <p>1</p>
+          <p>{approvedCount}</p>
         </div>
 
         <div className="summary-card">
           <h3>Pending</h3>
-          <p>2</p>
+          <p>{pendingCount}</p>
         </div>
 
         <div className="summary-card">
           <h3>Applications</h3>
-          <p>3</p>
+          <p>{applications.length}</p>
         </div>
       </div>
 
       <section className="dashboard-section">
         <h2>My Applications</h2>
-         {/*application details table*/}
-        <table className="tenant-dashboard-table">
-          <thead>
-            <tr>
-              <th>PROPERTY</th>
-              <th>APPLIED ON</th>
-              <th>STATUS</th>
-            </tr>
-          </thead>
 
-          <tbody>
-            <tr>
-              <td>Cozy Townhome</td>
-              <td>Aug 11, 2026</td>
-              <td>
-                <span className="pending-badge">Pending</span>
-              </td>
-            </tr>
+        {loading && <p>Loading your applications...</p>}
 
-            <tr>
-              <td>Single Family Home</td>
-              <td>Aug 11, 2026</td>
-              <td>
-                <span className="approved-badge">Approved</span>
-              </td>
-            </tr>
+        {error && <p className="error-message">{error}</p>}
 
-            <tr>
-              <td>Condo</td>
-              <td>Aug 16, 2026</td>
-              <td>
-                <span className="pending-badge">Pending</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        {!loading && !error && applications.length === 0 && (
+          <p>You have not submitted any applications yet.</p>
+        )}
+
+        {!loading && !error && applications.length > 0 && (
+          <table className="tenant-dashboard-table">
+            <thead>
+              <tr>
+                <th>PROPERTY</th>
+                <th>APPLIED ON</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {applications.map((application) => (
+                <tr key={application.id}>
+                  <td>{application.propertyAddress}</td>
+                  <td>
+                    {new Date(application.submittedAt).toLocaleDateString()}
+                  </td>
+                  <td>
+                    <span
+                      className={
+                        application.status === "Approved"
+                          ? "approved-badge"
+                          : application.status === "Pending"
+                            ? "pending-badge"
+                            : ""
+                      }
+                    >
+                      {application.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </section>
 
       <section>
@@ -74,9 +114,8 @@ export default function TenantDashboard() {
 
       <section className="help-section">
         <h2>Need help with a property?</h2>
-        {/*contact landlord */}
         <Link to="/contact">
-          <button> Contact Landlord</button>
+          <button>Contact Landlord</button>
         </Link>
       </section>
     </div>

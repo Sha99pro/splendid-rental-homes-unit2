@@ -1,15 +1,55 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import "./ApplicationForm.css";
 
 export default function ApplicationForm() {
+  const { id } = useParams();
   const [submitted, setSubmitted] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    setSubmitted(true);
+
+    const formData = new FormData(event.target);
+
+    const applicationData = {
+      propertyId: Number(id),
+      applicantId: 7,
+      leaseStartDate: formData.get("leaseStartDate"),
+      leaseLength: Number(formData.get("leaseLength")),
+      monthlyIncome: Number(formData.get("monthlyIncome")),
+      currentEmployer: formData.get("currentEmployer"),
+      currentAddress: formData.get("currentAddress"),
+      applicationDetails: JSON.stringify({
+        householdSize: 1,
+      }),
+      message: "I am interested in renting this property.",
+    };
+
+    try {
+      const response = await fetch(
+        "http://localhost:8080/rental-applications",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(applicationData),
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to submit application");
+      }
+
+      setSubmitted(true);
+    } catch (error) {
+      console.error("Application submission error:", error);
+      alert("Could not submit your application. Please try again.");
+    }
   }
-   {/*conditional rendering: based on application submission status */}
+  {
+    /*conditional rendering: based on application submission status */
+  }
   if (submitted) {
     return (
       <div className="application-submitted">
@@ -50,10 +90,10 @@ export default function ApplicationForm() {
             <input type="text" required />
 
             <label>Lease length</label>
-            <input type="text" required />
+            <input type="text" name="leaseLength" required />
 
             <label>Start Date</label>
-            <input type="date" required />
+            <input type="date" name="leaseStartDate" required />
           </section>
 
           {/* Personal Details*/}
@@ -66,14 +106,13 @@ export default function ApplicationForm() {
             <input type="text" required />
 
             <label>Date of Birth</label>
-            <input type="date" required />
+            <input type="date" />
 
             <label>SSN</label>
             <input
               type="text"
               pattern="[0-9]{3}-[0-9]{2}-[0-9]{4}"
               placeholder="123-45-6789"
-              required
             />
 
             <label>Driver's License# / State ID</label>
@@ -91,15 +130,10 @@ export default function ApplicationForm() {
             <input type="email" required />
 
             <label>Current Employer</label>
-            <input type="text" required />
+            <input type="text" name="currentEmployer" />
 
             <label>Employer Phone #</label>
-            <input
-              type="tel"
-              pattern="[0-9]{10}"
-              placeholder="1234567890"
-              required
-            />
+            <input type="tel" pattern="[0-9]{10}" placeholder="1234567890" />
           </section>
 
           {/*Roommates/other Occupants*/}
@@ -118,24 +152,24 @@ export default function ApplicationForm() {
               <tbody>
                 <tr>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
-                    <input type="date" required />
+                    <input type="date" />
                   </td>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                 </tr>
                 <tr>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
-                    <input type="date" required />
+                    <input type="date" />
                   </td>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                 </tr>
                 <tr>
@@ -184,10 +218,10 @@ export default function ApplicationForm() {
                 <tr>
                   <th>Street Address</th>
                   <td>
-                    <input type="text" required />
+                    <input type="text" name="currentAddress" required />
                   </td>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
                     <input type="text" />
@@ -197,10 +231,10 @@ export default function ApplicationForm() {
                 <tr>
                   <th>City, State, Zip</th>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
                     <input type="text" />
@@ -210,7 +244,7 @@ export default function ApplicationForm() {
                 <tr>
                   <th>How long at this address</th>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
                     <input type="text" />
@@ -223,10 +257,10 @@ export default function ApplicationForm() {
                 <tr>
                   <th>Manager/Owner Name</th>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
                     <input type="text" />
@@ -240,7 +274,6 @@ export default function ApplicationForm() {
                       type="tel"
                       pattern="[0-9]{10}"
                       placeholder="1234567890"
-                      required
                     />
                   </td>
                   <td>
@@ -248,7 +281,6 @@ export default function ApplicationForm() {
                       type="tel"
                       pattern="[0-9]{10}"
                       placeholder="1234567890"
-                      required
                     />
                   </td>
                   <td>
@@ -296,7 +328,7 @@ export default function ApplicationForm() {
                 <tr>
                   <th>Position</th>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
                     <input type="text" />
@@ -308,7 +340,7 @@ export default function ApplicationForm() {
                 <tr>
                   <th>Dates of Employment(From...To)</th>
                   <td>
-                    <input type="date" required />
+                    <input type="date" />
                   </td>
                   <td>
                     <input type="date" />
@@ -321,7 +353,7 @@ export default function ApplicationForm() {
                 <tr>
                   <th>Monthly Income</th>
                   <td>
-                    <input type="text" required />
+                    <input type="text" name="monthlyIncome" required />
                   </td>
                   <td>
                     <input type="text" />
@@ -334,7 +366,7 @@ export default function ApplicationForm() {
                 <tr>
                   <th>Name of Supervisor</th>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
                     <input type="text" />
@@ -351,7 +383,6 @@ export default function ApplicationForm() {
                       type="tel"
                       pattern="[0-9]{10}"
                       placeholder="1234567890"
-                      required
                     />
                   </td>
                   <td>
@@ -373,7 +404,7 @@ export default function ApplicationForm() {
                 <tr>
                   <th>Address-Street, City, State, Zip</th>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
                     <input type="text" />
@@ -401,23 +432,22 @@ export default function ApplicationForm() {
 
                 <tr>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
                     <input
                       type="tel"
                       pattern="[0-9]{10}"
                       placeholder="1234567890"
-                      required
                     />
                   </td>
                 </tr>
@@ -451,21 +481,16 @@ export default function ApplicationForm() {
           <section>
             <h2>Emergency Contact Information</h2>
             <label>Name</label>
-            <input type="text" required />
+            <input type="text" />
 
             <label>Phone # </label>
-            <input
-              type="tel"
-              pattern="[0-9]{10}"
-              placeholder="1234567890"
-              required
-            />
+            <input type="tel" pattern="[0-9]{10}" placeholder="1234567890" />
 
             <label>Relationship</label>
-            <input type="text" required />
+            <input type="text" />
 
             <label>Address-Street, City, State, Zip</label>
-            <input type="text" required />
+            <input type="text" />
           </section>
 
           {/*Vehicles*/}
@@ -484,19 +509,19 @@ export default function ApplicationForm() {
               <tbody>
                 <tr>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                   <td>
-                    <input type="text" required />
+                    <input type="text" />
                   </td>
                 </tr>
                 <tr>
@@ -543,11 +568,11 @@ export default function ApplicationForm() {
 
             <p>Have you ever been evicted?</p>
             <label>
-              <input type="radio" name="evicted" required />
+              <input type="radio" name="evicted" />
               Yes
             </label>
             <label>
-              <input type="radio" name="evicted" required />
+              <input type="radio" name="evicted" />
               No
             </label>
 
@@ -556,11 +581,11 @@ export default function ApplicationForm() {
 
             <p>Have you ever been convicted of a felony?</p>
             <label>
-              <input type="radio" name="convicted" required />
+              <input type="radio" name="convicted" />
               Yes
             </label>
             <label>
-              <input type="radio" name="convicted" required />
+              <input type="radio" name="convicted" />
               No
             </label>
 
@@ -569,11 +594,11 @@ export default function ApplicationForm() {
 
             <p> Have you ever filed for bankruptcy</p>
             <label>
-              <input type="radio" name="bankruptcy" required />
+              <input type="radio" name="bankruptcy" />
               Yes
             </label>
             <label>
-              <input type="radio" name="bankruptcy" required />
+              <input type="radio" name="bankruptcy" />
               No
             </label>
 
@@ -582,21 +607,21 @@ export default function ApplicationForm() {
 
             <p> Do you currently smoke?</p>
             <label>
-              <input type="radio" name="smoke" required />
+              <input type="radio" name="smoke" />
               Yes
             </label>
             <label>
-              <input type="radio" name="smoke" required />
+              <input type="radio" name="smoke" />
               No
             </label>
 
             <p> Do you have any pets?</p>
             <label>
-              <input type="radio" name="pets" required />
+              <input type="radio" name="pets" />
               Yes
             </label>
             <label>
-              <input type="radio" name="pets" required />
+              <input type="radio" name="pets" />
               No
             </label>
 
@@ -604,7 +629,6 @@ export default function ApplicationForm() {
             <textarea
               maxlength="200"
               placeholder="Enter Type, Breed, Weight here"
-              required
             ></textarea>
 
             <p>How did you learn about us?</p>
@@ -630,10 +654,10 @@ export default function ApplicationForm() {
             </p>
             <div className="signature-section">
               <div>
-                <label>Signature:</label> <input type="text" required />
+                <label>Signature:</label> <input type="text" />
               </div>
               <div>
-                <label>Date:</label> <input type="date" required />
+                <label>Date:</label> <input type="date" />
               </div>
             </div>
           </section>
@@ -655,9 +679,9 @@ export default function ApplicationForm() {
           <section>
             <h2>Co-signing for</h2>
             <label>Full Name</label>
-            <input type="text" required />
+            <input type="text" />
             <label>Unit Applied for</label>
-            <input type="text" required />
+            <input type="text" />
           </section>
 
           <section>
@@ -670,9 +694,9 @@ export default function ApplicationForm() {
               the tenancy is extended and/or changed in its terms.
             </p>
             <label>Signature:</label>
-            <input type="text" required />
+            <input type="text" />
             <label>Date:</label>
-            <input type="date" required />
+            <input type="date" />
           </section>
 
           {/*List of proofs*/}
@@ -688,13 +712,13 @@ export default function ApplicationForm() {
           </p>
           <h3>Applicant 1</h3>
           <label>Driver's License</label>
-          <input type="file" required />
+          <input type="file" />
           <label>Government ID</label>
           <input type="file" />
           <label>Recent 3 pay stubs</label>
-          <input type="file" multiple required />
+          <input type="file" />
           <label>Latest employment offer letter</label>
-          <input type="file" required />
+          <input type="file" />
 
           <section>
             <button type="submit">Submit Application</button>

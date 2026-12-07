@@ -122,7 +122,7 @@ export default function PropertyDetails() {
       </section>
 
       <section>
-        <Link className="apply-now" to="/application-form">
+        <Link className="apply-now" to={`/application-form/${property.id}`}>
           APPLY NOW
         </Link>{" "}
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;

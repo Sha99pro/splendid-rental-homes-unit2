@@ -41,7 +41,7 @@ function App() {
           <Route path="/landlord-dashboard" element={<LandlordDashboard />} />
           <Route path="/add-property" element={<AddProperty />} />
           <Route path="/tenant-dashboard" element={<TenantDashboard />} />
-          <Route path="/application-form" element={<ApplicationForm />} />
+          <Route path="/application-form/:id" element={<ApplicationForm />} />
           <Route
             path="/application-details/:id"
             element={<ApplicationDetails />}
