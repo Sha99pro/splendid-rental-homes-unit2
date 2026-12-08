@@ -51,31 +51,56 @@ public class PropertyController {
     }
 
     @PutMapping("/{id}")
-    public PropertyResponseDTO updateProperty(@PathVariable int id, @RequestBody Property updatedProperty) {
+    public PropertyResponseDTO updateProperty(
+            @PathVariable int id,
+            @RequestBody Property updatedProperty) {
+
         Property existingProperty = propertyRepository.findById(id).orElse(null);
+
         if (existingProperty == null) {
             return null;
         }
 
+        // Update basic property details
+        existingProperty.setTitle(updatedProperty.getTitle());
         existingProperty.setAddress(updatedProperty.getAddress());
         existingProperty.setCity(updatedProperty.getCity());
         existingProperty.setState(updatedProperty.getState());
         existingProperty.setZipCode(updatedProperty.getZipCode());
-        existingProperty.setRent(updatedProperty.getRent());
+        existingProperty.setPropertyType(updatedProperty.getPropertyType());
+
+        // Update property size
+        existingProperty.setSquareFeet(updatedProperty.getSquareFeet());
         existingProperty.setBedrooms(updatedProperty.getBedrooms());
         existingProperty.setBathrooms(updatedProperty.getBathrooms());
+
+        // Update rental details
+        existingProperty.setRent(updatedProperty.getRent());
+        existingProperty.setSecurityDeposit(updatedProperty.getSecurityDeposit());
+        existingProperty.setApplicationFee(updatedProperty.getApplicationFee());
+        existingProperty.setLeaseTerm(updatedProperty.getLeaseTerm());
+
+        // Update additional details
+        existingProperty.setAmenities(updatedProperty.getAmenities());
         existingProperty.setDescription(updatedProperty.getDescription());
         existingProperty.setAvailable(updatedProperty.isAvailable());
 
-        User landlord = userRepository.findById(updatedProperty.getLandlord().getId()).orElse(null);
+        // Keep the property connected to its landlord
+        User landlord = userRepository.findById(
+                updatedProperty.getLandlord().getId()
+        ).orElse(null);
+
         if (landlord == null) {
             return null;
         }
 
         existingProperty.setLandlord(landlord);
+
         Property updatedSavedProperty = propertyRepository.save(existingProperty);
+
         return PropertyResponseDTO.fromProperty(updatedSavedProperty);
     }
+
 
     @DeleteMapping("/{id}")
     public void deleteProperty(@PathVariable int id) {
