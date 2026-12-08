@@ -149,59 +149,79 @@ export default function LandlordDashboard() {
         )}
 
         {!loading && !error && applications.length > 0 && (
-          <table className="landlord-dashboard table">
-            <thead>
-              <tr>
-                <th>Applicant</th>
-                <th>Date</th>
-                <th>Status</th>
-                <th>Property</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {applications.map((application) => (
-                <tr key={application.id}>
-                  <td>
-                    {application.applicantFirstName}{" "}
-                    {application.applicantLastName}
-                  </td>
-                  <td>
-                    {new Date(application.submittedAt).toLocaleDateString()}
-                  </td>
-                  <td>{application.status}</td>
-                  <td>{application.propertyAddress}</td>
-                  <td>
-                    <Link to={`/application-details/${application.id}`}>
-                      View Application
-                    </Link>
-
-                    {application.status === "Pending" && (
-                      <div>
-                        <button
-                          onClick={() =>
-                            updateApplicationStatus(application.id, "Approved")
-                          }
-                        >
-                          {" "}
-                          Approve{" "}
-                        </button>
-                        <button
-                          onClick={() =>
-                            updateApplicationStatus(application.id, "Rejected")
-                          }
-                        >
-                          {" "}
-                          Reject{" "}
-                        </button>
-                      </div>
-                    )}
-                  </td>
+          <div className="table-container">
+            <table className="landlord-dashboard table">
+              <thead>
+                <tr>
+                  <th>Applicant</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Property</th>
+                  <th>Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+
+              <tbody>
+                {applications.map((application) => (
+                  <tr key={application.id}>
+                    <td>
+                      {application.applicantFirstName}{" "}
+                      {application.applicantLastName}
+                    </td>
+                    <td>
+                      {new Date(application.submittedAt).toLocaleDateString()}
+                    </td>
+                    <td>
+                      <span
+                        className={
+                          application.status === "Approved"
+                            ? "approved-badge"
+                            : application.status === "Pending"
+                              ? "pending-badge"
+                              : "rejected-badge"
+                        }
+                      >
+                        {application.status}
+                      </span>
+                    </td>
+                    <td>{application.propertyAddress}</td>
+                    <td>
+                      <Link to={`/application-details/${application.id}`}>
+                        View Application
+                      </Link>
+
+                      {application.status === "Pending" && (
+                        <div className="application-actions">
+                          <button
+                            onClick={() =>
+                              updateApplicationStatus(
+                                application.id,
+                                "Approved",
+                              )
+                            }
+                          >
+                            {" "}
+                            Approve{" "}
+                          </button>
+                          <button
+                            onClick={() =>
+                              updateApplicationStatus(
+                                application.id,
+                                "Rejected",
+                              )
+                            }
+                          >
+                            {" "}
+                            Reject{" "}
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
 
@@ -213,55 +233,61 @@ export default function LandlordDashboard() {
         {properties.length === 0 ? (
           <p>No properties added yet.</p>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Property Title</th>
-                <th>Address</th>
-                <th>Rent</th>
-                <th>Availability</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {properties.map((property) => (
-                <tr key={property.id}>
-                  <td>{property.title}</td>
-
-                  <td>
-                    {property.address}, {property.city}
-                  </td>
-
-                  <td>${property.rent}</td>
-
-                  <td>{property.available ? "Available" : "Not Available"}</td>
-
-                  <td>
-                    {/* View Property */}
-                    <Link to={`/properties/${property.id}`}>View</Link>
-
-                    {" | "}
-
-                    {/* Edit Property */}
-                    <Link to={`/landlord-update-property-view/${property.id}`}>
-                      Edit
-                    </Link>
-
-                    {" | "}
-
-                    {/* Delete Property */}
-                    <button
-                      type="button"
-                      onClick={() => deleteProperty(property.id)}
-                    >
-                      Delete
-                    </button>
-                  </td>
+          <div className="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Property Title</th>
+                  <th>Address</th>
+                  <th>Rent</th>
+                  <th>Availability</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+
+              <tbody>
+                {properties.map((property) => (
+                  <tr key={property.id}>
+                    <td>{property.title}</td>
+
+                    <td>
+                      {property.address}, {property.city}
+                    </td>
+
+                    <td>${property.rent}</td>
+
+                    <td>
+                      {property.available ? "Available" : "Not Available"}
+                    </td>
+
+                    <td>
+                      {/* View Property */}
+                      <Link to={`/properties/${property.id}`}>View</Link>
+
+                      {" | "}
+
+                      {/* Edit Property */}
+                      <Link
+                        to={`/landlord-update-property-view/${property.id}`}
+                      >
+                        Edit
+                      </Link>
+
+                      {" | "}
+
+                      {/* Delete Property */}
+                      <button
+                        type="button"
+                        onClick={() => deleteProperty(property.id)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>
