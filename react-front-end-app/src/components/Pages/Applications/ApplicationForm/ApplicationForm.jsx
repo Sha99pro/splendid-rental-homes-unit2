@@ -5,9 +5,11 @@ import "./ApplicationForm.css";
 export default function ApplicationForm() {
   const { id } = useParams();
   const [submitted, setSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
+    setErrorMessage("");
 
     const formData = new FormData(event.target);
 
@@ -25,6 +27,8 @@ export default function ApplicationForm() {
       message: "I am interested in renting this property.",
     };
 
+    console.log("Application data being sent:", applicationData);
+
     try {
       const response = await fetch(
         "http://localhost:8080/rental-applications",
@@ -38,13 +42,20 @@ export default function ApplicationForm() {
       );
 
       if (!response.ok) {
+        if (response.status === 409) {
+          setErrorMessage(
+            "You already have an active application for this property. You can apply again if your previous application is rejected.",
+          );
+          return;
+        }
         throw new Error("Failed to submit application");
       }
 
       setSubmitted(true);
     } catch (error) {
       console.error("Application submission error:", error);
-      alert("Could not submit your application. Please try again.");
+
+      setErrorMessage("Something went wrong. Please try again.");
     }
   }
   {
@@ -721,6 +732,10 @@ export default function ApplicationForm() {
           <input type="file" />
 
           <section>
+            {errorMessage && (
+              <p className="application-error">{errorMessage}</p>
+            )}
+
             <button type="submit">Submit Application</button>
           </section>
         </form>

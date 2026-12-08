@@ -73,7 +73,6 @@ export default function LandlordDashboard() {
       );
     } catch (error) {
       console.error("Status update error:", error);
-      alert("Could not update application status. Please try again.");
     }
   }
 

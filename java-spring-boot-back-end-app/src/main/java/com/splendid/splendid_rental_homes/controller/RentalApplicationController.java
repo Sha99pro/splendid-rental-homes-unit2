@@ -1,5 +1,7 @@
 package com.splendid.splendid_rental_homes.controller;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import com.splendid.splendid_rental_homes.dto.RentalApplicationStatusRequest;
 import com.splendid.splendid_rental_homes.model.Property;
@@ -73,12 +75,35 @@ public class RentalApplicationController {
         return RentalApplicationResponseDTO.fromRentalApplication(updatedApplication);
     }
 
+
     @PostMapping
     public RentalApplicationResponseDTO addRentalApplication(@RequestBody RentalApplicationRequest request) {
-        Property property = propertyRepository.findById(request.getPropertyId()).orElseThrow(() -> new RuntimeException("Property not found"));
 
-        User applicant = userRepository.findById(request.getApplicantId()).orElseThrow(() -> new RuntimeException("Applicant not found"));
+        // Find the property
+        Property property = propertyRepository.findById(request.getPropertyId())
+                .orElseThrow(() -> new RuntimeException("Property not found"));
 
+        // Find the tenant
+        User applicant = userRepository.findById(request.getApplicantId())
+                .orElseThrow(() -> new RuntimeException("Applicant not found"));
+
+        // Check whether this tenant already has an active application
+        boolean hasActiveApplication =
+                rentalApplicationRepository.existsByPropertyIdAndApplicantIdAndStatusIn(
+                        request.getPropertyId(),
+                        request.getApplicantId(),
+                        List.of("Pending", "Approved")
+                );
+
+        // Stop the submission if an active application already exists
+        if (hasActiveApplication) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "You already have an active application for this property."
+            );
+        }
+
+        // Create a new rental application
         RentalApplication rentalApplication = new RentalApplication();
 
         rentalApplication.setProperty(property);
@@ -90,12 +115,14 @@ public class RentalApplicationController {
         rentalApplication.setCurrentEmployer(request.getCurrentEmployer());
         rentalApplication.setCurrentAddress(request.getCurrentAddress());
         rentalApplication.setApplicationDetails(request.getApplicationDetails());
+
         rentalApplication.setStatus("Pending");
         rentalApplication.setSubmittedAt(LocalDateTime.now());
-        rentalApplication.setActiveApplicationKey(1);
 
+        // Save the application
         RentalApplication savedApplication = rentalApplicationRepository.save(rentalApplication);
 
-        return RentalApplicationResponseDTO.fromRentalApplication(rentalApplication);
+        return RentalApplicationResponseDTO.fromRentalApplication(savedApplication);
     }
+
 }
