@@ -1,70 +1,333 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link} from "react-router-dom";
 import "./AddProperty.css";
 
 export default function AddProperty() {
+
+  const [formData, setFormData] = useState({
+    title: "",
+    address: "",
+    city: "",
+    state: "MO",
+    zipCode: "",
+    propertyType: "",
+    squareFeet: "",
+    bedrooms: "",
+    bathrooms: "",
+    rent: "",
+    securityDeposit: "",
+    applicationFee: "",
+    leaseTerm: "",
+    amenities: "",
+    description: "",
+    available: true,
+  });
+
+  const [imageUrls, setImageUrls] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+
+    setFormData((previousData) => ({
+      ...previousData,
+      [name]: value,
+    }));
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const propertyData = {
+        ...formData,
+        squareFeet: formData.squareFeet
+          ? Number(formData.squareFeet)
+          : null,
+        bedrooms: Number(formData.bedrooms),
+        bathrooms: Number(formData.bathrooms),
+        rent: Number(formData.rent),
+        securityDeposit: Number(formData.securityDeposit || 0),
+        applicationFee: Number(formData.applicationFee || 0),
+        landlord: {
+          id: 5,
+        },
+      };
+
+      const response = await fetch("http://localhost:8080/properties", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(propertyData),
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to save property details.");
+      }
+
+      const savedProperty = await response.json();
+
+      // Save image URLs separately after the property is created.
+      const urls = imageUrls
+        .split("\n")
+        .map((url) => url.trim())
+        .filter((url) => url !== "");
+
+      for (const imageUrl of urls) {
+        const imageResponse = await fetch(
+          "http://localhost:8080/property-images",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              propertyId: savedProperty.id,
+              imageUrl: imageUrl,
+            }),
+          },
+        );
+
+        if (!imageResponse.ok) {
+          throw new Error(
+            "Property was saved, but one or more image URLs could not be saved.",
+          );
+        }
+      }
+
+      setSuccess("Property added successfully!");
+      setFormData({
+        title: "",
+        address: "",
+        city: "",
+        state: "MO",
+        zipCode: "",
+        propertyType: "",
+        squareFeet: "",
+        bedrooms: "",
+        bathrooms: "",
+        rent: "",
+        securityDeposit: "",
+        applicationFee: "",
+        leaseTerm: "",
+        amenities: "",
+        description: "",
+        available: true,
+      });
+      setImageUrls("");
+    } catch (error) {
+      console.error("Add property error:", error);
+      setError(error.message || "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="add-property">
-        {/*adding property details*/}
       <h1>ADD PROPERTY</h1>
 
-      <form>
+      {success && (
+        <p className="success-message">
+          {success}
+          <br />
+          <Link to="/landlord-dashboard">Return to Dashboard</Link>
+        </p>
+      )}
+
+      {error && <p className="error-message">{error}</p>}
+
+      <form onSubmit={handleSubmit}>
         <label>Property Title</label>
         <input
           type="text"
-          placeholder="Enter the home title for ex:'cozy Townhome'"
+          name="title"
+          value={formData.title}
+          onChange={handleChange}
+          placeholder="Enter the home title"
           required
         />
 
         <label>Property Address</label>
-        <input type="text" placeholder="Enter address" required />
+        <input
+          type="text"
+          name="address"
+          value={formData.address}
+          onChange={handleChange}
+          placeholder="Enter address"
+          required
+        />
+
+        <label>City</label>
+        <input
+          type="text"
+          name="city"
+          value={formData.city}
+          onChange={handleChange}
+          placeholder="Enter city"
+          required
+        />
+
+        <label>State</label>
+        <input
+          type="text"
+          name="state"
+          value={formData.state}
+          onChange={handleChange}
+          required
+        />
+
+        <label>ZIP Code</label>
+        <input
+          type="text"
+          name="zipCode"
+          value={formData.zipCode}
+          onChange={handleChange}
+          placeholder="Enter ZIP code"
+          required
+        />
 
         <label>Property Type</label>
-        <select required>
+        <select
+          name="propertyType"
+          value={formData.propertyType}
+          onChange={handleChange}
+          required
+        >
           <option value="">Select Property Type</option>
-          <option>Single Family Home</option>
-          <option>Apartment</option>
-          <option>Condo</option>
-          <option>Townhome</option>
+          <option value="Single-family home">Single Family Home</option>
+          <option value="Apartment">Apartment</option>
+          <option value="Condo">Condo</option>
+          <option value="Townhome">Townhome</option>
         </select>
 
+        <label>Square Feet</label>
+        <input
+          type="number"
+          name="squareFeet"
+          value={formData.squareFeet}
+          onChange={handleChange}
+          placeholder="Enter square feet"
+        />
+
         <label>Bedrooms</label>
-        <select required>
+        <select
+          name="bedrooms"
+          value={formData.bedrooms}
+          onChange={handleChange}
+          required
+        >
           <option value="">Select Bedrooms</option>
-          <option>1</option>
-          <option>2</option>
-          <option>3</option>
-          <option>4</option>
+          {[1, 2, 3, 4, 5, 6].map((number) => (
+            <option key={number} value={number}>
+              {number}
+            </option>
+          ))}
         </select>
 
         <label>Bathrooms</label>
-        <select required>
+        <select
+          name="bathrooms"
+          value={formData.bathrooms}
+          onChange={handleChange}
+          required
+        >
           <option value="">Select Bathrooms</option>
-          <option>1</option>
-          <option>1.5</option>
-          <option>2</option>
-          <option>2.5</option>
-          <option>3</option>
+          {[1, 1.5, 2, 2.5, 3, 3.5, 4].map((number) => (
+            <option key={number} value={number}>
+              {number}
+            </option>
+          ))}
         </select>
 
         <label>Rent Amount</label>
-        <input type="number" placeholder="$1,600" required />
+        <input
+          type="number"
+          name="rent"
+          value={formData.rent}
+          onChange={handleChange}
+          placeholder="1600"
+          required
+        />
+
+        <label>Security Deposit</label>
+        <input
+          type="number"
+          name="securityDeposit"
+          value={formData.securityDeposit}
+          onChange={handleChange}
+        />
+
+        <label>Application Fee</label>
+        <input
+          type="number"
+          name="applicationFee"
+          value={formData.applicationFee}
+          onChange={handleChange}
+        />
+
+        <label>Lease Term</label>
+        <input
+          type="text"
+          name="leaseTerm"
+          value={formData.leaseTerm}
+          onChange={handleChange}
+          placeholder="12 months"
+        />
+
+        <label>Amenities</label>
+        <textarea
+          name="amenities"
+          value={formData.amenities}
+          onChange={handleChange}
+          placeholder="Parking, Garage, Dishwasher"
+        />
 
         <label>Description</label>
         <textarea
+          name="description"
+          value={formData.description}
+          onChange={handleChange}
           placeholder="Write the property description here..."
           required
-        ></textarea>
+        />
 
-        <label>Upload Images</label>
-        <input type="file" multiple accept="image/*" required />
+        <label>Property Image URLs</label>
+        <textarea
+          value={imageUrls}
+          onChange={(event) => setImageUrls(event.target.value)}
+          placeholder={"Enter one image URL per line"}
+        />
+
+        <label>Availability</label>
+        <select
+          name="available"
+          value={String(formData.available)}
+          onChange={(event) =>
+            setFormData((previousData) => ({
+              ...previousData,
+              available: event.target.value === "true",
+            }))
+          }
+        >
+          <option value="true">Available</option>
+          <option value="false">Not Available</option>
+        </select>
 
         <div>
-          <Link to="/landlord-update-property-view/1">
-            <button>SAVE PROPERTY</button>
-          </Link>
+          <button type="submit" disabled={loading}>
+            {loading ? "SAVING..." : "SAVE PROPERTY"}
+          </button>
 
           <Link to="/landlord-dashboard">
-            <button type="button"> CANCEL</button>
+            <button type="button">CANCEL</button>
           </Link>
         </div>
       </form>
