@@ -1,9 +1,11 @@
-/* TENANT DASHBOARD*/
+
+/* TENANT DASHBOARD */
 
 .tenant-dashboard {
   max-width: 1000px;
   margin: 40px auto;
   padding: 30px;
+  box-sizing: border-box;
 }
 
 .tenant-dashboard h1 {
@@ -12,14 +14,6 @@
   margin-bottom: 30px;
 }
 
-.help-section button {
-  background-color: #21867a;
-  color: white;
-  padding: 8px 15px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-}
 /* SUMMARY CARDS */
 
 .summary-cards {
@@ -59,12 +53,43 @@
 .tenant-dashboard td {
   padding: 12px;
   border: 1px solid #ddd;
-  text-align: left;
 }
 
 .tenant-dashboard th {
   background-color: #21867a;
   color: white;
+}
+
+.tenant-dashboard td{
+  text-align: center;
+}
+
+
+/* APPLICATION STATUS */
+
+.approved-badge,
+.pending-badge,
+.rejected-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.approved-badge {
+  background-color: #e5f5eb;
+  color: #247a43;
+}
+
+.pending-badge {
+  background-color: #fff3d6;
+  color: #946200;
+}
+
+.rejected-badge {
+  background-color: #fde8e8;
+  color: #b42318;
 }
 
 /* CONTACT LANDLORD */
@@ -78,6 +103,28 @@
   text-decoration: underline;
 }
 
+.help-section button {
+  background-color: #21867a;
+  color: white;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/* TABLET */
+
+@media (max-width: 768px) {
+  .tenant-dashboard {
+    padding: 20px;
+  }
+
+  .tenant-dashboard th,
+  .tenant-dashboard td {
+    padding: 10px;
+  }
+}
+
 /* MOBILE */
 
 @media (max-width: 600px) {
@@ -87,5 +134,51 @@
 
   .tenant-dashboard {
     padding: 15px;
+    margin: 20px auto;
   }
+
+  .tenant-dashboard table {
+    font-size: 13px;
+  }
+
+  .tenant-dashboard th,
+  .tenant-dashboard td {
+    padding: 8px 5px;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* APPLICATION STATUS BADGES */
+
+.tenant-dashboard .approved-badge {
+  display: inline-block;
+  background-color: #d4edda;
+  color: #155724;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.tenant-dashboard .pending-badge {
+  display: inline-block;
+  background-color: #fff3cd;
+  color: #856404;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.tenant-dashboard .rejected-badge {
+  display: inline-block;
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.view-details-link {
+  margin-left: 10px;
+  white-space: nowrap;
+  font-size: 14px;
 }

@@ -95,11 +95,17 @@ export default function TenantDashboard() {
                           ? "approved-badge"
                           : application.status === "Pending"
                             ? "pending-badge"
-                            : ""
+                            : "rejected-badge"
                       }
                     >
                       {application.status}
                     </span>
+                    <Link
+                      to={`/application-details/${application.id}`}
+                      className="view-details-link"
+                    >
+                      View Details
+                    </Link>
                   </td>
                 </tr>
               ))}
