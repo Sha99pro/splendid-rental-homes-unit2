@@ -4,6 +4,7 @@ import "./LandlordDashboard.css";
 
 export default function LandlordDashboard() {
   const [applications, setApplications] = useState([]);
+  const [successMessage, setSuccessMessage] = useState("");
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -26,25 +27,25 @@ export default function LandlordDashboard() {
         setLoading(false);
       });
 
-      // Fetch landlord properties
-      fetch("http://localhost:8080/properties")
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error("Failed to load properties");
-          }
-          return response.json();
-        })
-        .then((data) => {
-          const landlordProperties = data.filter(
-            (property) => property.landlordId === 5,
-          );
+    // Fetch landlord properties
+    fetch("http://localhost:8080/properties")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to load properties");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        const landlordProperties = data.filter(
+          (property) => property.landlordId === 5,
+        );
 
-          setProperties(landlordProperties);
-        })
-        .catch((error) => {
-          console.error("Error loading properties:", error);
-        });
-    }, []);
+        setProperties(landlordProperties);
+      })
+      .catch((error) => {
+        console.error("Error loading properties:", error);
+      });
+  }, []);
 
   async function updateApplicationStatus(applicationId, newStatus) {
     try {
@@ -76,6 +77,33 @@ export default function LandlordDashboard() {
     }
   }
 
+  // Delete a property
+  async function deleteProperty(propertyId) {
+    setError("");
+
+    try {
+      const response = await fetch(
+        `http://localhost:8080/properties/${propertyId}`,
+        {
+          method: "DELETE",
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to delete property.");
+      }
+
+      setProperties((previousProperties) =>
+        previousProperties.filter((property) => property.id !== propertyId),
+      );
+
+      setSuccessMessage("Property deleted successfully!");
+    } catch (error) {
+      console.error("Delete property error:", error);
+      setError("Could not delete property. Please try again.");
+    }
+  }
+
   return (
     <div className="landlord-dashboard">
       <div className="dashboard-header">
@@ -88,6 +116,10 @@ export default function LandlordDashboard() {
           +Add Property
         </Link>
       </div>
+
+      {successMessage && <p className="success-message">{successMessage}</p>}
+
+      {error && <p className="error-message">{error}</p>}
 
       <div className="summary-cards">
         <div className="summary-card">
@@ -174,13 +206,65 @@ export default function LandlordDashboard() {
         )}
       </section>
 
-      <div>
-        <h3>Your Properties</h3>
+      {/* Your Properties Section */}
+      <section className="your-properties">
+        <h2>Your Properties</h2>
         <p>View and manage your rental properties.</p>
-        <Link to="/properties" className="view-all">
-          View Properties
-        </Link>
-      </div>
+
+        {properties.length === 0 ? (
+          <p>No properties added yet.</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>Property Title</th>
+                <th>Address</th>
+                <th>Rent</th>
+                <th>Availability</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {properties.map((property) => (
+                <tr key={property.id}>
+                  <td>{property.title}</td>
+
+                  <td>
+                    {property.address}, {property.city}
+                  </td>
+
+                  <td>${property.rent}</td>
+
+                  <td>{property.available ? "Available" : "Not Available"}</td>
+
+                  <td>
+                    {/* View Property */}
+                    <Link to={`/properties/${property.id}`}>View</Link>
+
+                    {" | "}
+
+                    {/* Edit Property */}
+                    <Link to={`/landlord-update-property-view/${property.id}`}>
+                      Edit
+                    </Link>
+
+                    {" | "}
+
+                    {/* Delete Property */}
+                    <button
+                      type="button"
+                      onClick={() => deleteProperty(property.id)}
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
     </div>
   );
 }

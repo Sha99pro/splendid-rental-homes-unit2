@@ -1,36 +1,141 @@
-import { properties } from "../../Properties/Properties";
-import { useParams } from "react-router-dom";
-import { useState } from "react";
-import { Link } from "react-router-dom";
+
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
 import "./LandlordUpdatePropertyView.css";
 
 export default function LandlordUpdatePropertyView() {
   const { id } = useParams();
 
-  //Finding the property first
-  const property = properties.find((property) => property.id === Number(id));
+  // Store property details
+  const [property, setProperty] = useState(null);
 
-  //creating the states
+  // Store the edited values
+  const [title, setTitle] = useState("");
+  const [rent, setRent] = useState("");
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [zipCode, setZipCode] = useState("");
+  const [propertyType, setPropertyType] = useState("");
+  const [bedrooms, setBedrooms] = useState("");
+  const [bathrooms, setBathrooms] = useState("");
+  const [description, setDescription] = useState("");
+  const [squareFeet, setSquareFeet] = useState("");
+  const [securityDeposit, setSecurityDeposit] = useState("");
+  const [applicationFee, setApplicationFee] = useState("");
+  const [leaseTerm, setLeaseTerm] = useState("");
+  const [amenities, setAmenities] = useState("");
+  const [available, setAvailable] = useState(true);
+
   const [isEditing, setIsEditing] = useState(false);
-  const [title, setTitle] = useState(property?.title || "");
-  const [rent, setRent] = useState(property?.rent || "");
-  const [address, setAddress] = useState(property?.address || "");
-  const [bedrooms, setBedrooms] = useState(property?.bedrooms || "");
-  const [bathrooms, setBathrooms] = useState(property?.bathrooms || "");
-  const [description, setDescription] = useState(property?.description || "");
-  const [sqft, setSqft] = useState(property?.sqft || "");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
+  // Get property details from the backend
+  useEffect(() => {
+    fetch(`http://localhost:8080/properties/${id}`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Property not found.");
+        }
+
+        return response.json();
+      })
+      .then((data) => {
+        setProperty(data);
+
+        setTitle(data.title || "");
+        setRent(data.rent || "");
+        setAddress(data.address || "");
+        setCity(data.city || "");
+        setState(data.state || "");
+        setZipCode(data.zipCode || "");
+        setPropertyType(data.propertyType || "");
+        setBedrooms(data.bedrooms || "");
+        setBathrooms(data.bathrooms || "");
+        setDescription(data.description || "");
+        setSquareFeet(data.squareFeet || "");
+        setSecurityDeposit(data.securityDeposit || "");
+        setApplicationFee(data.applicationFee || "");
+        setLeaseTerm(data.leaseTerm || "");
+        setAmenities(data.amenities || "");
+        setAvailable(data.available);
+      })
+      .catch((error) => {
+        console.error("Error loading property:", error);
+        setError("Unable to load property details.");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, [id]);
+
+  // Save the updated property
+  async function handleSave() {
+    setError("");
+    setSuccessMessage("");
+
+    const updatedProperty = {
+      title: title,
+      rent: Number(rent),
+      address: address,
+      city: city,
+      state: state,
+      zipCode: zipCode,
+      propertyType: propertyType,
+      bedrooms: Number(bedrooms),
+      bathrooms: Number(bathrooms),
+      description: description,
+      squareFeet: squareFeet ? Number(squareFeet) : null,
+      securityDeposit: Number(securityDeposit || 0),
+      applicationFee: Number(applicationFee || 0),
+      leaseTerm: leaseTerm,
+      amenities: amenities,
+      available: available,
+      landlord: {
+        id: property.landlordId,
+      },
+    };
+
+    try {
+      const response = await fetch(
+        `http://localhost:8080/properties/${id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(updatedProperty),
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to update property.");
+      }
+
+      const updatedData = await response.json();
+
+      setProperty(updatedData);
+      setSuccessMessage("Property updated successfully!");
+      setIsEditing(false);
+    } catch (error) {
+      console.error("Update property error:", error);
+      setError("Could not update property. Please try again.");
+    }
+  }
+
+  if (loading) {
+    return <p>Loading property details...</p>;
+  }
 
   if (!property) {
     return (
       <main>
         <h2>Property not found.</h2>
-        <Link to="/properties">Back to properties</Link>
+        <Link to="/landlord-dashboard">Back to Dashboard</Link>
       </main>
     );
-  }
-
-  function handleSave() {
-    setIsEditing(false);
   }
 
   return (
@@ -39,43 +144,83 @@ export default function LandlordUpdatePropertyView() {
         Back to Dashboard
       </Link>
 
-      {/* TITLE */}
-      {isEditing ? (
-        <input
-          className="title-input"
-          type="text"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-        />
-      ) : (
-        <h1>{title}</h1>
+      <h1>Update Property</h1>
+
+      {successMessage && (
+        <p className="success-message">{successMessage}</p>
       )}
 
-      {/*ADDRESS */}
-      {isEditing ? (
-        <input
-          type="text"
-          value={address}
-          onChange={(event) => setAddress(event.target.value)}
-        />
-      ) : (
-        <p className="address">{address}</p>
-      )}
+      {error && <p className="error-message">{error}</p>}
 
-      {/* MAIN IMAGE */}
-      <img
-        className="property-image"
-        src={property.images[0]}
-        alt={property.title}
-      />
-      {/* PROPERTY INFORMATION */}
+      {/* Property Title */}
+      <section>
+        <h2>Property Title</h2>
+        {isEditing ? (
+          <input
+            type="text"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+          />
+        ) : (
+          <p>{title}</p>
+        )}
+      </section>
+
+      {/* Property Address */}
+      <section>
+        <h2>Property Address</h2>
+        {isEditing ? (
+          <>
+            <input
+              type="text"
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
+              placeholder="Address"
+            />
+
+            <input
+              type="text"
+              value={city}
+              onChange={(event) => setCity(event.target.value)}
+              placeholder="City"
+            />
+
+            <input
+              type="text"
+              value={state}
+              onChange={(event) => setState(event.target.value)}
+              placeholder="State"
+            />
+
+            <input
+              type="text"
+              value={zipCode}
+              onChange={(event) => setZipCode(event.target.value)}
+              placeholder="ZIP Code"
+            />
+          </>
+        ) : (
+          <p>{address}, {city}, {state} {zipCode}</p>
+        )}
+      </section>
+
+      {/* Property Information */}
       <section className="property-information">
         <h2>Property Information</h2>
+
         <p>
-          <strong>Type:</strong> {property.type}{" "}
+          <strong>Property Type:</strong>
+          {isEditing ? (
+            <input
+              type="text"
+              value={propertyType}
+              onChange={(event) => setPropertyType(event.target.value)}
+            />
+          ) : (
+            propertyType
+          )}
         </p>
 
-        {/* RENT */}
         <p>
           <strong>Rent:</strong>
           {isEditing ? (
@@ -85,11 +230,10 @@ export default function LandlordUpdatePropertyView() {
               onChange={(event) => setRent(event.target.value)}
             />
           ) : (
-            rent
+            `$${rent}`
           )}
         </p>
 
-        {/* BEDROOMS */}
         <p>
           <strong>Bedrooms:</strong>
           {isEditing ? (
@@ -99,42 +243,98 @@ export default function LandlordUpdatePropertyView() {
               onChange={(event) => setBedrooms(event.target.value)}
             />
           ) : (
-            bedrooms 
+            bedrooms
           )}
         </p>
 
-        {/* BATHROOMS */}
         <p>
           <strong>Bathrooms:</strong>
           {isEditing ? (
             <input
               type="number"
+              step="0.5"
               value={bathrooms}
               onChange={(event) => setBathrooms(event.target.value)}
             />
           ) : (
-           bathrooms 
+            bathrooms
           )}
         </p>
 
-        {/*SQUAREFOOT */}
         <p>
           <strong>Square Feet:</strong>
           {isEditing ? (
             <input
               type="number"
-              value={sqft}
-              onChange={(event) => setSqft(event.target.value)}
+              value={squareFeet}
+              onChange={(event) => setSquareFeet(event.target.value)}
             />
           ) : (
-             sqft 
+            squareFeet
+          )}
+        </p>
+
+        <p>
+          <strong>Security Deposit:</strong>
+          {isEditing ? (
+            <input
+              type="number"
+              value={securityDeposit}
+              onChange={(event) => setSecurityDeposit(event.target.value)}
+            />
+          ) : (
+            `$${securityDeposit}`
+          )}
+        </p>
+
+        <p>
+          <strong>Application Fee:</strong>
+          {isEditing ? (
+            <input
+              type="number"
+              value={applicationFee}
+              onChange={(event) => setApplicationFee(event.target.value)}
+            />
+          ) : (
+            `$${applicationFee}`
+          )}
+        </p>
+
+        <p>
+          <strong>Lease Term:</strong>
+          {isEditing ? (
+            <input
+              type="text"
+              value={leaseTerm}
+              onChange={(event) => setLeaseTerm(event.target.value)}
+            />
+          ) : (
+            leaseTerm
+          )}
+        </p>
+
+        <p>
+          <strong>Availability:</strong>
+          {isEditing ? (
+            <select
+              value={String(available)}
+              onChange={(event) =>
+                setAvailable(event.target.value === "true")
+              }
+            >
+              <option value="true">Available</option>
+              <option value="false">Not Available</option>
+            </select>
+          ) : (
+            available ? "Available" : "Not Available"
           )}
         </p>
       </section>
 
-      {/* DESCRIPTION */}
+      {/* Description */}
       <section className="property-description">
         <h2>About This Property</h2>
+
         {isEditing ? (
           <textarea
             value={description}
@@ -145,59 +345,49 @@ export default function LandlordUpdatePropertyView() {
         )}
       </section>
 
-      {/* AMENITIES */}
+      {/* Amenities */}
       <section className="property-amenities">
         <h2>Amenities</h2>
-        <ul>
-          {property.amenities.map((amenity, index) => (
-            <li key={index}>{amenity}</li>
-          ))}
-        </ul>
+
+        {isEditing ? (
+          <textarea
+            value={amenities}
+            onChange={(event) => setAmenities(event.target.value)}
+          />
+        ) : (
+          <p>{amenities}</p>
+        )}
       </section>
 
-      {/* PROPERTY PICTURES */}
+      {/* Property Images */}
       <section>
         <h2>Property Pictures</h2>
-        <div className="gallery-grid">
-          {property.images.map((image, index) => (
-            <img
-              key={index}
-              src={image}
-              alt={`${property.title} ${index + 1}`}
-            />
-          ))}
-        </div>
+
+        <p>View the property images on the property details page.</p>
+
+        <Link to={`/properties/${id}`}>View Property Images</Link>
       </section>
 
-      {/* LANDLORD INFORMATION */}{" "}
-      <section className="landlord-contact">
-        {" "}
-        <h2>Contact Landlord</h2> <p>{property.landlord}</p>{" "}
-        <p>{property.email}</p> <p>{property.phone}</p>{" "}
-      </section>
-
-      {/* RENTAL INFORMATION */}{" "}
-      <section className="rental-info">
-        <p>
-          <strong>Security Deposit:</strong> {property.deposit}{" "}
-        </p>
-        <p>
-          <strong>Application Fee:</strong> {property.applicationFee}{" "}
-        </p>
-        <p>
-          <strong>Lease Term:</strong> {property.leaseTerm}{" "}
-        </p>
-      </section>
-
-      {/* UPDATE / SAVE BUTTON */}{" "}
+      {/* Update and Save Buttons */}
       <div className="update-buttons">
         {isEditing ? (
-          <button onClick={handleSave}> Save Changes </button>
+          <button type="button" onClick={handleSave}>
+            Save Changes
+          </button>
         ) : (
-          <button onClick={() => setIsEditing(true)}> Update Property </button>
-        )}{" "}
-        <Link to="/landlord-dashboard"> Back to Dashboard </Link>{" "}
-      </div>{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setSuccessMessage("");
+              setIsEditing(true);
+            }}
+          >
+            Update Property
+          </button>
+        )}
+
+        <Link to="/landlord-dashboard">Back to Dashboard</Link>
+      </div>
     </main>
   );
 }
