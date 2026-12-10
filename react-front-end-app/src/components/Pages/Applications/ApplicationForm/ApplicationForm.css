@@ -213,11 +213,46 @@
 }
 
 .application-error {
-    color: #b42318;
-    background-color: #fef3f2;
-    border: 1px solid #fecdca;
-    padding: 12px;
-    border-radius: 6px;
-    margin: 15px 0;
-    font-weight: 500;
+  color: #b42318;
+  background-color: #fef3f2;
+  border: 1px solid #fecdca;
+  padding: 12px;
+  border-radius: 6px;
+  margin: 15px 0;
+  font-weight: 500;
+}
+
+/* Application form tables */
+.application-form .table-container {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 15px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.application-form table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+}
+
+.application-form th,
+.application-form td {
+  padding: 10px;
+  border: 1px solid #ddd;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.application-form th {
+  background-color: #f2f7f6;
+  color: #333;
+  font-weight: 600;
+}
+
+.application-form td input,
+.application-form td select {
+  min-width: 100px;
+  margin: 0;
+  padding: 9px;
 }

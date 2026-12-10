@@ -25,13 +25,31 @@ const slides = [
 ];
 export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [location, setLocation] = useState("");
-  const [rent, setRent] = useState("");
-  const [homeType, setHomeType] = useState("");
-  const [bedrooms, setBedrooms] = useState("");
-  const [bathrooms, setBathrooms] = useState("");
-  /*setting images effects with timer*/
+  const [location, setLocation] = useState("All");
+  const [properties, setProperties] = useState([]);
+  const [rent, setRent] = useState("All");
+  const [homeType, setHomeType] = useState("All");
+  const [bedrooms, setBedrooms] = useState("All");
+  const [bathrooms, setBathrooms] = useState("All");
+  const [searchClicked, setSearchClicked] = useState(false);
 
+  useEffect(() => {
+    fetch("http://localhost:8080/properties")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to load properties");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        setProperties(data);
+      })
+      .catch((error) => {
+        console.error("Error loading properties:", error);
+      });
+  }, []);
+
+  /*setting images effects with timer*/
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentSlide((currentSlide) => {
@@ -43,6 +61,7 @@ export default function Home() {
       clearInterval(timer);
     };
   }, []);
+
   /*filtering properties based on rent,hometype,location,bedrooms,bathrooms*/
   const filteredProperties = properties.filter((property) => {
     let matchesRent = true;
@@ -50,7 +69,7 @@ export default function Home() {
       matchesRent = property.rent < 1700;
     }
 
-    if (rent === "$1700 -$2000") {
+    if (rent === "$1700-$2000") {
       matchesRent = property.rent >= 1700 && property.rent <= 2000;
     }
 
@@ -97,13 +116,13 @@ export default function Home() {
           Browse comfortable and affordable rental homes and find a place that
           fits your needs.
         </p>
-        
+
         {/*search and filter */}
         <div className="filters">
           <select
             value={location}
             onChange={(event) => setLocation(event.target.value)}
-            >
+          >
             <option value="All">All Locations</option>
             <option value="Lake Saint Louis, MO">Lake Saint Louis, MO</option>
             <option value="Wentzville, MO">Wentzville, MO</option>
@@ -152,48 +171,71 @@ export default function Home() {
             <option value="2.5">2.5 bath</option>
             <option value="3">3 bath</option>
           </select>
+
+          <button type="button" onClick={() => setSearchClicked(true)}>
+            Search Properties
+          </button>
+
+          {searchClicked && (
+            <button
+              type="button"
+              onClick={() => {
+                setLocation("All");
+                setRent("All");
+                setHomeType("All");
+                setBedrooms("All");
+                setBathrooms("All");
+                setSearchClicked(false);
+              }}
+            >
+              Clear Search
+            </button>
+          )}
         </div>
 
         {/* Number of listings */}
-        <p>
-          {filteredProperties.length} out of {properties.length} listings
-        </p>
+        {searchClicked && (
+          <>
+            {/* Number of listings */}
+            <p>
+              {filteredProperties.length} out of {properties.length} listings
+            </p>
 
-        {/* No results */}
-
-        {filteredProperties.length === 0 && (
-          <div className="no-results">
-            <p> No results found. Change searching.</p>
-          </div>
-        )}
-
-        {/* Property Cards */}
-        <div className="property-grid">
-          {filteredProperties.map((property) => (
-            <div className="property-card" key={property.id}>
-              <img
-                className="property-image"
-                src={property.images?.[0]}
-                alt={property.title}
-              />
-
-              <div>
-                <h2> {property.title}</h2>
-                <p> {property.address}</p>
-                <p>{property.bedrooms} bedrooms</p>
-                <p>{property.bathrooms} bathrooms</p>
-                <h2> {property.rent}</h2>
-                <Link
-                  to={`/properties/${property.id}`}
-                  className="view-details"
-                >
-                  {" "}
-                  View Details
-                </Link>
+            {/* No results */}
+            {filteredProperties.length === 0 && (
+              <div className="no-results">
+                <p>No results found. Change your search.</p>
               </div>
+            )}
+
+            {/* Property Cards */}
+            <div className="property-grid">
+              {filteredProperties.map((property) => (
+                <div className="property-card" key={property.id}>
+                  <img
+                    className="property-image"
+                    src={property.images?.[0]}
+                    alt={property.title}
+                  />
+
+                  <div>
+                    <h2>{property.title}</h2>
+                    <p>{property.address}</p>
+                    <p>{property.bedrooms} bedrooms</p>
+                    <p>{property.bathrooms} bathrooms</p>
+                    <h2>{property.rent}</h2>
+                    <Link
+                      to={`/properties/${property.id}`}
+                      className="view-details"
+                    >
+                      View Details
+                    </Link>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </>
+        )}
       </section>
 
       {/* Home page Introduction */}
