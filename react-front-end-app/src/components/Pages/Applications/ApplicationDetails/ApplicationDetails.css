@@ -2,11 +2,13 @@
 /* APPLICATION DETAILS PAGE */
 
 .application-details {
+  width: 100%;
   max-width: 1000px;
   margin: 40px auto;
   padding: 30px;
   background-color: #f8fafa;
   box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
 }
 
 /* MAIN HEADING */
@@ -18,15 +20,17 @@
   margin-bottom: 30px;
 }
 
-/* SECTION CARDS */
+/* MAIN SECTION CARDS */
 
 .application-details section {
+  width: 100%;
+  padding: 25px;
+  margin-bottom: 25px;
   background-color: white;
   border: 1px solid #ddd;
   border-radius: 10px;
-  padding: 25px;
-  margin-bottom: 25px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
 }
 
 /* SECTION HEADINGS */
@@ -36,19 +40,46 @@
   font-size: 22px;
   margin-top: 0;
   margin-bottom: 20px;
-  border-bottom: 2px solid #e5eeee;
   padding-bottom: 10px;
+  border-bottom: 2px solid #e5eeee;
+}
+
+/* SUBSECTION CARDS */
+/* Occupants, rental history, employment, vehicles, etc. */
+
+.application-details section > div {
+  padding: 15px;
+  margin-bottom: 15px;
+  background-color: #f8fafa;
+  border: 1px solid #e5eeee;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.application-details section > div:last-child {
+  margin-bottom: 0;
+}
+
+/* SUBSECTION HEADINGS */
+
+.application-details h3 {
+  color: #21867a;
+  font-size: 17px;
+  margin-top: 0;
+  margin-bottom: 12px;
 }
 
 /* INFORMATION */
 
 .application-details p {
   color: #444;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.7;
-  margin: 10px 0;
-  overflow-wrap: break-word;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
 }
+
+/* IMPORTANT VALUES */
 
 .application-details strong {
   color: #21867a;
@@ -57,6 +88,12 @@
 /* APPLICATION STATUS */
 
 .application-details .application-status {
+  text-align: center;
+  border: 2px solid #21867a;
+  background-color: #f2f8f7;
+}
+
+.application-details .application-status h2 {
   text-align: center;
 }
 
@@ -69,13 +106,15 @@
 
 .application-details .back-button {
   display: inline-block;
-  padding: 12px 20px;
+  margin-top: 5px;
+  padding: 12px 22px;
   background-color: #21867a;
   color: white;
   text-decoration: none;
   border-radius: 6px;
   font-weight: 600;
   text-align: center;
+  transition: background-color 0.2s ease;
 }
 
 .application-details .back-button:hover {
@@ -96,14 +135,19 @@
 
   .application-details section {
     padding: 20px 15px;
+    margin-bottom: 20px;
   }
 
   .application-details h2 {
     font-size: 20px;
   }
 
+  .application-details h3 {
+    font-size: 16px;
+  }
+
   .application-details p {
-    font-size: 15px;
+    font-size: 14px;
   }
 }
 
@@ -129,8 +173,17 @@
     font-size: 18px;
   }
 
+  .application-details h3 {
+    font-size: 15px;
+  }
+
   .application-details p {
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .application-details section > div {
+    padding: 12px;
   }
 
   .application-details .back-button {
@@ -139,45 +192,3 @@
     box-sizing: border-box;
   }
 }
-
-
-/* APPLICATION DETAILS LAYOUT FIX */
-
-.application-details {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  font-family: "Poppins", sans-serif;
-}
-
-.application-details section {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-/* APPLICATION STATUS */
-
-.application-details .application-status {
-  width: 100%;
-  text-align: left;
-}
-
-/* BACK TO DASHBOARD */
-
-.application-details .back-button {
-  display: inline-block;
-  margin-top: 5px;
-  width: auto;
-}
-
-/* MOBILE */
-
-@media (max-width: 480px) {
-  .application-details .back-button {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-  }
-}
-
