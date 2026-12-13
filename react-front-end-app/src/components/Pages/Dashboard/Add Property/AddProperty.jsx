@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { Link} from "react-router-dom";
+import { Link } from "react-router-dom";
 import "./AddProperty.css";
 
 export default function AddProperty() {
+  // Get the logged-in landlord's details from localStorage.
+  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
 
   const [formData, setFormData] = useState({
     title: "",
@@ -20,10 +22,14 @@ export default function AddProperty() {
     leaseTerm: "",
     amenities: "",
     description: "",
+    contactName: "",
+    contactEmail: "",
+    contactPhone: "",
     available: true,
   });
 
-  const [imageUrls, setImageUrls] = useState("");
+// Store the image files selected from the computer.
+const [selectedImages, setSelectedImages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -40,6 +46,12 @@ export default function AddProperty() {
   async function handleSubmit(event) {
     event.preventDefault();
 
+    // Check whether a landlord is logged in.
+    if (!loggedInUser || loggedInUser.role !== "LANDLORD") {
+      setError("Please log in with your landlord account.");
+      return;
+    }
+
     setLoading(true);
     setError("");
     setSuccess("");
@@ -47,16 +59,14 @@ export default function AddProperty() {
     try {
       const propertyData = {
         ...formData,
-        squareFeet: formData.squareFeet
-          ? Number(formData.squareFeet)
-          : null,
+        squareFeet: formData.squareFeet ? Number(formData.squareFeet) : null,
         bedrooms: Number(formData.bedrooms),
         bathrooms: Number(formData.bathrooms),
         rent: Number(formData.rent),
         securityDeposit: Number(formData.securityDeposit || 0),
         applicationFee: Number(formData.applicationFee || 0),
         landlord: {
-          id: 5,
+          id: loggedInUser.id,
         },
       };
 
@@ -64,6 +74,9 @@ export default function AddProperty() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+
+          // Send login credentials to verify the landlord.
+          Authorization: sessionStorage.getItem("authHeader"),
         },
         body: JSON.stringify(propertyData),
       });
@@ -74,30 +87,30 @@ export default function AddProperty() {
 
       const savedProperty = await response.json();
 
-      // Save image URLs separately after the property is created.
-      const urls = imageUrls
-        .split("\n")
-        .map((url) => url.trim())
-        .filter((url) => url !== "");
+      // Upload selected image files after the property is created.
+      for (const image of selectedImages) {
 
-      for (const imageUrl of urls) {
+        // FormData sends the actual image file to Spring Boot.
+        const imageFormData = new FormData();
+
+        imageFormData.append("propertyId", savedProperty.id);
+        imageFormData.append("image", image);
+
         const imageResponse = await fetch(
           "http://localhost:8080/property-images",
           {
             method: "POST",
             headers: {
-              "Content-Type": "application/json",
+              // Verify the logged-in landlord.
+              Authorization: sessionStorage.getItem("authHeader"),
             },
-            body: JSON.stringify({
-              propertyId: savedProperty.id,
-              imageUrl: imageUrl,
-            }),
-          },
+            body: imageFormData,
+          }
         );
 
         if (!imageResponse.ok) {
           throw new Error(
-            "Property was saved, but one or more image URLs could not be saved.",
+            "Property was saved, but one or more images could not be uploaded."
           );
         }
       }
@@ -119,9 +132,12 @@ export default function AddProperty() {
         leaseTerm: "",
         amenities: "",
         description: "",
+        contactName: "",
+        contactEmail: "",
+        contactPhone: "",
         available: true,
       });
-      setImageUrls("");
+      setSelectedImages([]);
     } catch (error) {
       console.error("Add property error:", error);
       setError(error.message || "Something went wrong. Please try again.");
@@ -299,12 +315,47 @@ export default function AddProperty() {
           required
         />
 
-        <label>Property Image URLs</label>
-        <textarea
-          value={imageUrls}
-          onChange={(event) => setImageUrls(event.target.value)}
-          placeholder={"Enter one image URL per line"}
+        <h2>Contact Information</h2>
+
+        <label>Contact Name</label>
+        <input
+          type="text"
+          name="contactName"
+          value={formData.contactName}
+          onChange={handleChange}
+          placeholder="Enter contact name"
         />
+
+        <label>Contact Email</label>
+        <input
+          type="email"
+          name="contactEmail"
+          value={formData.contactEmail}
+          onChange={handleChange}
+          placeholder="Enter contact email"
+        />
+
+        <label>Contact Phone</label>
+        <input
+          type="tel"
+          name="contactPhone"
+          value={formData.contactPhone}
+          onChange={handleChange}
+          placeholder="Enter contact phone"
+        />
+
+        <label>Upload Property Images</label>
+
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          onChange={(event) => setSelectedImages(Array.from(event.target.files))}
+        />
+
+        <p>
+          {selectedImages.length} image(s) selected.
+        </p>
 
         <label>Availability</label>
         <select
