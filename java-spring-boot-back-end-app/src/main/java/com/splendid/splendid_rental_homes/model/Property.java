@@ -25,6 +25,9 @@ public class Property {
     private int bedrooms;
     private double bathrooms;
     private String description;
+    private String contactName;
+    private String contactEmail;
+    private String contactPhone;
     private boolean available;
 
     @ManyToOne
@@ -35,7 +38,7 @@ public class Property {
     }
 
     public Property(String address, String city, String state, String zipCode, double rent, String propertyType, Integer squareFeet, String title,
-                    String amenities, double securityDeposit, double applicationFee, String leaseTerm, int bedrooms, double bathrooms, String description, boolean available, User landlord) {
+                    String amenities, double securityDeposit, double applicationFee, String leaseTerm, int bedrooms, double bathrooms, String description, String contactName, String contactEmail, String contactPhone, boolean available, User landlord) {
         this.address = address;
         this.city = city;
         this.state = state;
@@ -51,9 +54,13 @@ public class Property {
         this.bedrooms = bedrooms;
         this.bathrooms = bathrooms;
         this.description = description;
+        this.contactName = contactName;
+        this.contactEmail = contactEmail;
+        this.contactPhone = contactPhone;
         this.available = available;
         this.landlord = landlord;
     }
+
 
     public int getId() {
         return id;
@@ -181,6 +188,30 @@ public class Property {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getContactName() {
+        return contactName;
+    }
+
+    public void setContactName(String contactName) {
+        this.contactName = contactName;
+    }
+
+    public String getContactEmail() {
+        return contactEmail;
+    }
+
+    public void setContactEmail(String contactEmail) {
+        this.contactEmail = contactEmail;
+    }
+
+    public String getContactPhone() {
+        return contactPhone;
+    }
+
+    public void setContactPhone(String contactPhone) {
+        this.contactPhone = contactPhone;
     }
 
     public boolean isAvailable() {

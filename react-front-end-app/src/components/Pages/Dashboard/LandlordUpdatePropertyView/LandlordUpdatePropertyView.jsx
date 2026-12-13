@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import "./LandlordUpdatePropertyView.css";
@@ -25,6 +24,9 @@ export default function LandlordUpdatePropertyView() {
   const [applicationFee, setApplicationFee] = useState("");
   const [leaseTerm, setLeaseTerm] = useState("");
   const [amenities, setAmenities] = useState("");
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
   const [available, setAvailable] = useState(true);
 
   const [isEditing, setIsEditing] = useState(false);
@@ -60,6 +62,9 @@ export default function LandlordUpdatePropertyView() {
         setApplicationFee(data.applicationFee || "");
         setLeaseTerm(data.leaseTerm || "");
         setAmenities(data.amenities || "");
+        setContactName(data.contactName || "");
+        setContactEmail(data.contactEmail || "");
+        setContactPhone(data.contactPhone || "");
         setAvailable(data.available);
       })
       .catch((error) => {
@@ -92,23 +97,27 @@ export default function LandlordUpdatePropertyView() {
       applicationFee: Number(applicationFee || 0),
       leaseTerm: leaseTerm,
       amenities: amenities,
+      contactName: contactName,
+      contactEmail: contactEmail,
+      contactPhone: contactPhone,
       available: available,
       landlord: {
         id: property.landlordId,
       },
     };
 
+
     try {
-      const response = await fetch(
-        `http://localhost:8080/properties/${id}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(updatedProperty),
+      const response = await fetch(`http://localhost:8080/properties/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+
+          // Send login credentials to verify the landlord.
+          Authorization: sessionStorage.getItem("authHeader"),
         },
-      );
+        body: JSON.stringify(updatedProperty),
+      });
 
       if (!response.ok) {
         throw new Error("Unable to update property.");
@@ -146,9 +155,7 @@ export default function LandlordUpdatePropertyView() {
 
       <h1>Update Property</h1>
 
-      {successMessage && (
-        <p className="success-message">{successMessage}</p>
-      )}
+      {successMessage && <p className="success-message">{successMessage}</p>}
 
       {error && <p className="error-message">{error}</p>}
 
@@ -200,7 +207,9 @@ export default function LandlordUpdatePropertyView() {
             />
           </>
         ) : (
-          <p>{address}, {city}, {state} {zipCode}</p>
+          <p>
+            {address}, {city}, {state} {zipCode}
+          </p>
         )}
       </section>
 
@@ -318,15 +327,15 @@ export default function LandlordUpdatePropertyView() {
           {isEditing ? (
             <select
               value={String(available)}
-              onChange={(event) =>
-                setAvailable(event.target.value === "true")
-              }
+              onChange={(event) => setAvailable(event.target.value === "true")}
             >
               <option value="true">Available</option>
               <option value="false">Not Available</option>
             </select>
+          ) : available ? (
+            "Available"
           ) : (
-            available ? "Available" : "Not Available"
+            "Not Available"
           )}
         </p>
       </section>
@@ -357,6 +366,53 @@ export default function LandlordUpdatePropertyView() {
         ) : (
           <p>{amenities}</p>
         )}
+      </section>
+
+      {/* Contact Landlord */}
+      <section className="property-contact">
+        <h2>Contact Landlord</h2>
+
+        <p>
+          <strong>Name:</strong>
+          {isEditing ? (
+            <input
+              type="text"
+              value={contactName}
+              onChange={(event) => setContactName(event.target.value)}
+              placeholder="Enter contact name"
+            />
+          ) : (
+            contactName
+          )}
+        </p>
+
+        <p>
+          <strong>Email:</strong>
+          {isEditing ? (
+            <input
+              type="email"
+              value={contactEmail}
+              onChange={(event) => setContactEmail(event.target.value)}
+              placeholder="Enter contact email"
+            />
+          ) : (
+            contactEmail
+          )}
+        </p>
+
+        <p>
+          <strong>Phone:</strong>
+          {isEditing ? (
+            <input
+              type="tel"
+              value={contactPhone}
+              onChange={(event) => setContactPhone(event.target.value)}
+              placeholder="Enter contact phone"
+            />
+          ) : (
+            contactPhone
+          )}
+        </p>
       </section>
 
       {/* Property Images */}

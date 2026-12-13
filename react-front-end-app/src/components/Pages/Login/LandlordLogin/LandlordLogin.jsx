@@ -8,41 +8,71 @@ export default function LandlordLogin() {
   const [message, setMessage] = useState("");
 
   const navigate = useNavigate();
-  {/* handling browser default refresh*/}
-  function handleSubmit(event) {
+
+  // Handle login form submission.
+  async function handleSubmit(event) {
     event.preventDefault();
-    {/*getting details saved in the localstorage signup*/}
-    const savedEmail = localStorage.getItem("email");
-    const savedPassword = localStorage.getItem("password");
-    const savedRole = localStorage.getItem("role");
-     {/*conditional rendering based on details given*/}
+    setMessage("");
+
     if (!email || !password) {
       setMessage("Please enter your email and password.");
       return;
     }
 
-    if (email !== savedEmail) {
-      setMessage("❌ Invalid email");
-      return;
-    }
+    try {
+      // Send email and password to Spring Boot.
+      const response = await fetch("http://localhost:8080/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email,
+          password: password,
+        }),
+      });
 
-    if (password !== savedPassword) {
-      setMessage("❌ Wrong Password");
-      return;
-    }
+      // Check whether the email or password is incorrect.
+      if (response.status === 401) {
+        setMessage("Invalid email or password.");
+        return;
+      }
 
-    if (savedRole !== "landlord") {
-      setMessage("❌ This is not a landlord account");
-      return;
-    }
+      if (!response.ok) {
+        setMessage("Login failed. Please try again.");
+        return;
+      }
 
-    navigate("/landlord-dashboard");
+      // Get the user details returned by Spring Boot.
+      const user = await response.json();
+
+      // Check whether this account belongs to a landlord.
+      if (user.role !== "LANDLORD") {
+        setMessage("This is not a landlord account.");
+        return;
+      }
+
+      // Save the logged-in user's details in localStorage.
+      localStorage.setItem("loggedInUser", JSON.stringify(user));
+
+      // Store the email and password as a Basic Auth header for protected API requests.
+      // sessionStorage keeps it only for the current browser tab session.
+      sessionStorage.setItem(
+        "authHeader",
+        "Basic " + btoa(email + ":" + password),
+      );
+
+      // Navigate to the landlord dashboard.
+      navigate("/landlord-dashboard");
+    } catch (error) {
+      setMessage("Unable to connect to the server. Please try again.");
+    }
   }
 
   return (
     <div className="landlord-login">
       <h1>Landlord Login</h1>
-      <p> Sign in to manage your rental properties</p>
+      <p>Sign in to manage your rental properties</p>
 
       <form onSubmit={handleSubmit}>
         <label>Email</label>
@@ -65,12 +95,13 @@ export default function LandlordLogin() {
 
         <button type="submit">Login</button>
       </form>
+
       <p>
-        {" "}
         New to Splendid Rental Homes?
         <Link to="/signup">Create an account</Link>
-      </p>      
-      {/* display message only when it exists*/}
+      </p>
+
+      {/* Display login error messages. */}
       {message && <p>{message}</p>}
     </div>
   );

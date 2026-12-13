@@ -16,6 +16,9 @@ public class PropertyResponseDTO {
     private double applicationFee;
     private String leaseTerm;
     private String landlordPhone;
+    private String contactName;
+    private String contactEmail;
+    private String contactPhone;
     private double rent;
     private int bedrooms;
     private double bathrooms;
@@ -36,7 +39,7 @@ public class PropertyResponseDTO {
                                int bedrooms, double bathrooms, String description,
                                boolean available, int landlordId,
                                String landlordFirstName, String landlordLastName,
-                               String landlordEmail, String landlordPhone) {
+                               String landlordEmail, String landlordPhone, String contactName, String contactEmail, String contactPhone) {
 
         this.id = id;
         this.address = address;
@@ -60,6 +63,9 @@ public class PropertyResponseDTO {
         this.landlordLastName = landlordLastName;
         this.landlordEmail = landlordEmail;
         this.landlordPhone = landlordPhone;
+        this.contactName = contactName;
+        this.contactEmail = contactEmail;
+        this.contactPhone = contactPhone;
     }
 
     public static PropertyResponseDTO fromProperty(Property property) {
@@ -85,7 +91,10 @@ public class PropertyResponseDTO {
                 property.getLandlord().getFirstName(),
                 property.getLandlord().getLastName(),
                 property.getLandlord().getEmail(),
-                property.getLandlord().getPhone()
+                property.getLandlord().getPhone(),
+                property.getContactName(),
+                property.getContactEmail(),
+                property.getContactPhone()
         );
     }
 
@@ -127,6 +136,18 @@ public class PropertyResponseDTO {
 
     public String getDescription() {
         return description;
+    }
+
+    public String getContactName() {
+        return contactName;
+    }
+
+    public String getContactEmail() {
+        return contactEmail;
+    }
+
+    public String getContactPhone() {
+        return contactPhone;
     }
 
     public String getPropertyType() {

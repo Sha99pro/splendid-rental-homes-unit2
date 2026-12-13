@@ -1,6 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import "./signup.css";
 
 export default function Signup() {
@@ -9,47 +8,89 @@ export default function Signup() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [phone, setPhone] = useState("");
   const [role, setRole] = useState("");
 
   const navigate = useNavigate();
-     {/* handling browser default refresh*/}
-  function handleSubmit(event) {
+
+  // Handle form submission.
+  async function handleSubmit(event) {
     event.preventDefault();
-     {/*conditional rendering for the inputs*/}
-    if (!name || !email || !password || !confirmPassword) {
+    setMessage("");
+
+    // Check whether all fields are filled.
+    if (!name || !email || !password || !confirmPassword || !phone || !role) {
       setMessage("Please fill all the details");
       return;
     }
+
     if (password.length < 6) {
-      setMessage("Password must be atleast 6 chaarcters");
+      setMessage("Password must be at least 6 characters");
       return;
     }
+
     if (password !== confirmPassword) {
       setMessage("Passwords do not match");
       return;
     }
-    if(!role){
-      setMessage("Please select a role");
-      return;
-    }
-     {/*create localstorage to save the details(email id, password and role*/}
-    localStorage.setItem("email", email);
-    localStorage.setItem("password", password);
-    localStorage.setItem("role", role);
-    {/*conditional rendering and routing based on role selection*/}
-    if (role === "tenant") {
-      navigate("/tenant-login");
-    } else {
-      navigate("/landlord-login");
+
+    // Separate the full name into first name and last name.
+    const nameParts = name.trim().split(" ");
+    const firstName = nameParts[0];
+    const lastName = nameParts.slice(1).join(" ");
+
+    // Prepare the registration details for Spring Boot.
+    const userDetails = {
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      password: password,
+      phone: phone,
+      role: role.toUpperCase(),
+    };
+
+    try {
+      // Send registration details to the backend.
+      const response = await fetch("http://localhost:8080/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(userDetails),
+      });
+
+      // Check whether this email is already registered.
+      if (response.status === 409) {
+        setMessage("This email is already registered. Please log in.");
+        return;
+      }
+
+      if (!response.ok) {
+        setMessage("Registration failed. Please try again.");
+        return;
+      }
+
+      // Display a success message.
+      setMessage("Account created successfully! Please log in.");
+
+      // Navigate to the login page based on the selected role.
+      if (role === "tenant") {
+        navigate("/tenant-login");
+      } else {
+        navigate("/landlord-login");
+      }
+    } catch (error) {
+      setMessage("Unable to connect to the server. Please try again.");
     }
   }
+
   return (
     <div className="signup">
       <h1>SIGNUP</h1>
-      <p> Create your Splendid Rental Homes account</p>
+      <p>Create your Splendid Rental Homes account</p>
 
       <form onSubmit={handleSubmit}>
-        <label>FullName</label>
+        <label>Full Name</label>
         <input
           type="text"
           value={name}
@@ -64,6 +105,15 @@ export default function Signup() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="Enter your email"
+          required
+        />
+
+        <label>Phone</label>
+        <input
+          type="tel"
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+          placeholder="Enter your phone number"
           required
         />
 
@@ -87,6 +137,7 @@ export default function Signup() {
         />
 
         <p>I am a:</p>
+
         <div>
           <label>
             <input
@@ -109,22 +160,16 @@ export default function Signup() {
           </label>
         </div>
 
-        <label>
-          <input type="checkbox" />I agree to the Terms and Conditions
-        </label>
-
         <button type="submit">Create Account</button>
       </form>
-      {/* display message only when it exists*/}
+
+      {/* Display registration messages. */}
       {message && <p>{message}</p>}
 
-      <p> Already have an account?</p>
-
-      <div style={{ display: "flex", gap: "210px" }}>
-        <Link to="/tenant-login">Tenant Login</Link>
-
-        <Link to="/landlord-login">Landlord Login</Link>
-      </div>
+      <p>Already have an account?</p>
+      <Link to="/tenant-login">Tenant Login</Link>
+      {"|"}
+      <Link to="/landlord-login">Landlord Login</Link>
     </div>
   );
 }
