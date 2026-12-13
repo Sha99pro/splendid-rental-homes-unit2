@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
-import "./TenantLogin.css"
+import { Link, useNavigate } from "react-router-dom";
+import "./TenantLogin.css";
 
 export default function TenantLogin() {
   const [email, setEmail] = useState("");
@@ -9,39 +8,65 @@ export default function TenantLogin() {
   const [message, setMessage] = useState("");
 
   const navigate = useNavigate();
-     {/* handling browser default refresh*/}
-  function handleSubmit(event) {
+
+  // Handle login form submission.
+  async function handleSubmit(event) {
     event.preventDefault();
-      {/*getting details saved in the localstorage signup*/}
-    const savedEmail = localStorage.getItem("email");
-    const savedPassword = localStorage.getItem("password");
-    const savedRole = localStorage.getItem("role");
+    setMessage("");
 
     if (!email || !password) {
       setMessage("Please enter your email and password.");
       return;
     }
 
-    if (email !== savedEmail) {
-      setMessage(" ❌ Invalid Email");
-      return;
-    }
-    if (password !== savedPassword) {
-      setMessage(" ❌ Invalid Password");
-      return;
-    }
-    if (savedRole !== "tenant") {
-      setMessage("❌ This account is not a tenant account.");
-      return;
-    }
+    try {
+      // Send email and password to Spring Boot.
+      const response = await fetch("http://localhost:8080/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email: email,
+          password: password
+        })
+      });
 
-    navigate("/tenant-dashboard");
+      // Check whether the email or password is incorrect.
+      if (response.status === 401) {
+        setMessage("Invalid email or password.");
+        return;
+      }
+
+      if (!response.ok) {
+        setMessage("Login failed. Please try again.");
+        return;
+      }
+
+      // Get the user details returned by Spring Boot.
+      const user = await response.json();
+
+      // Check whether this account belongs to a tenant.
+      if (user.role !== "TENANT") {
+        setMessage("This account is not a tenant account.");
+        return;
+      }
+
+      // Save the logged-in user's details in localStorage.
+      localStorage.setItem("loggedInUser", JSON.stringify(user));
+
+      // Navigate to the tenant dashboard.
+      navigate("/tenant-dashboard");
+
+    } catch (error) {
+      setMessage("Unable to connect to the server. Please try again.");
+    }
   }
 
   return (
     <main className="tenant-login">
       <h1>Tenant Login</h1>
-      <p> Sign in to manage your rental applications</p>
+      <p>Sign in to manage your rental applications</p>
 
       <form onSubmit={handleSubmit}>
         <div>
@@ -66,15 +91,16 @@ export default function TenantLogin() {
             required
           />
         </div>
+
         <button type="submit">Login</button>
       </form>
 
       <p>
-        {" "}
         New to Splendid Rental Homes?
         <Link to="/signup">Create an account</Link>
       </p>
-      {/* display message only when it exists*/}
+
+      {/* Display login error messages. */}
       {message && <p>{message}</p>}
     </main>
   );

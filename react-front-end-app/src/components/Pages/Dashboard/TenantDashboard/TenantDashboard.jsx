@@ -7,8 +7,20 @@ export default function TenantDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  
   useEffect(() => {
-    fetch("http://localhost:8080/rental-applications/tenant/7")
+    // Get the logged-in user's details from localStorage.
+    const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+
+    // Check whether a tenant is logged in.
+    if (!loggedInUser || loggedInUser.role !== "TENANT") {
+      setError("Please log in with your tenant account.");
+      setLoading(false);
+      return;
+    }
+
+    // Fetch applications using the logged-in tenant's ID.
+    fetch(`http://localhost:8080/rental-applications/tenant/${loggedInUser.id}`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to load applications");
@@ -25,6 +37,7 @@ export default function TenantDashboard() {
         setLoading(false);
       });
   }, []);
+
 
   const approvedCount = applications.filter(
     (application) => application.status === "Approved",

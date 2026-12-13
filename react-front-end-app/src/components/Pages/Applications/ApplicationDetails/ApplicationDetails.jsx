@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import "./ApplicationDetails.css";
 
 export default function ApplicationDetails() {
+  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
   const { id } = useParams();
 
   const [application, setApplication] = useState(null);
@@ -66,7 +67,9 @@ export default function ApplicationDetails() {
   // Get the different application sections
   const personal = details.personalDetails || {};
   const property = details.propertyDetails || {};
-  const occupants = details.occupants || [];
+  const occupants = (details.occupants || []).filter(
+    (person) => person.name || person.birthDate || person.relationship,
+  );
   const rental = details.rentalHistory || {};
   const employment = details.employmentHistory || {};
   const otherIncome = details.otherIncomeSources || [];
@@ -81,7 +84,6 @@ export default function ApplicationDetails() {
   return (
     <main className="application-details">
       <h1>Application Details</h1>
-
       {/* PROPERTY INFORMATION */}
       <section>
         <h2>Property Information</h2>
@@ -90,7 +92,6 @@ export default function ApplicationDetails() {
         <p>Property Address: {application.propertyAddress?.trim()}</p>
         <p>Monthly Rent: ${showValue(property.monthlyRent)}</p>
       </section>
-
       {/* APPLICANT INFORMATION */}
       <section>
         <h2>Applicant Information</h2>
@@ -111,14 +112,12 @@ export default function ApplicationDetails() {
         <p>Employer: {showValue(application.currentEmployer)}</p>
         <p>Monthly Income: ${application.monthlyIncome}</p>
       </section>
-
       {/* LEASE INFORMATION */}
       <section>
         <h2>Lease Information</h2>
         <p>Lease Start Date: {application.leaseStartDate}</p>
         <p>Lease Length: {application.leaseLength} months</p>
       </section>
-
       {/* OCCUPANTS */}
       <section>
         <h2>Occupants</h2>
@@ -133,7 +132,6 @@ export default function ApplicationDetails() {
           </div>
         ))}
       </section>
-
       {/* RENTAL HISTORY */}
       <section>
         <h2>Rental History</h2>
@@ -161,7 +159,6 @@ export default function ApplicationDetails() {
           );
         })}
       </section>
-
       {/* EMPLOYMENT HISTORY */}
       <section>
         <h2>Employment History</h2>
@@ -182,7 +179,8 @@ export default function ApplicationDetails() {
               </h3>
               <p>Employer: {showValue(job.employer)}</p>
               <p>Position: {showValue(job.position)}</p>
-              <p>Employment Dates: {showValue(job.employmentDates)}</p>
+              <p>Employment From: {showValue(job.employmentFrom)}</p>
+              <p>Employment To: {showValue(job.employmentTo)}</p>
               <p>Monthly Income: {showValue(job.monthlyIncome)}</p>
               <p>Supervisor: {showValue(job.supervisor)}</p>
               <p>Supervisor Phone: {showValue(job.supervisorPhone)}</p>
@@ -191,7 +189,6 @@ export default function ApplicationDetails() {
           );
         })}
       </section>
-
       {/* OTHER INCOME SOURCES */}
       <section>
         <h2>Other Income Sources</h2>
@@ -211,7 +208,6 @@ export default function ApplicationDetails() {
             </div>
           ))}
       </section>
-
       {/* EMERGENCY CONTACT */}
       <section>
         <h2>Emergency Contact</h2>
@@ -220,7 +216,6 @@ export default function ApplicationDetails() {
         <p>Relationship: {showValue(emergency.relationship)}</p>
         <p>Address: {showValue(emergency.address)}</p>
       </section>
-
       {/* VEHICLES */}
       <section>
         <h2>Vehicles</h2>
@@ -240,7 +235,6 @@ export default function ApplicationDetails() {
             </div>
           ))}
       </section>
-
       {/* OTHER INFORMATION */}
       <section>
         <h2>Other Information</h2>
@@ -258,14 +252,12 @@ export default function ApplicationDetails() {
           {showValue(otherInfo.howDidYouHearAboutUs)}
         </p>
       </section>
-
       {/* APPLICANT AGREEMENT */}
       <section>
         <h2>Applicant Agreement</h2>
         <p>Applicant Signature: {showValue(agreement.applicantSignature)}</p>
         <p>Signature Date: {showValue(agreement.applicantSignatureDate)}</p>
       </section>
-
       {/* CO-SIGNER */}
       <section>
         <h2>Co-Signer Information</h2>
@@ -274,14 +266,12 @@ export default function ApplicationDetails() {
         <p>Signature: {showValue(coSigner.signature)}</p>
         <p>Signature Date: {showValue(coSigner.signatureDate)}</p>
       </section>
-
       {/* ADDITIONAL INFORMATION */}
       <section>
         <h2>Additional Information</h2>
         <p>Message: {showValue(application.message)}</p>
         <p>Submitted At: {application.submittedAt}</p>
       </section>
-
       {/* APPLICATION STATUS */}
       <section className="application-status">
         <h2>Application Status</h2>
@@ -290,7 +280,15 @@ export default function ApplicationDetails() {
         </p>
       </section>
 
-      <Link to="/landlord-dashboard" className="back-button">
+      {/* Get the logged-in user's details */}
+      <Link
+        to={
+          loggedInUser?.role === "TENANT"
+            ? "/tenant-dashboard"
+            : "/landlord-dashboard"
+        }
+        className="back-button"
+      >
         Back to Dashboard
       </Link>
     </main>

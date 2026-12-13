@@ -3,14 +3,25 @@ import { Link } from "react-router-dom";
 import "./LandlordDashboard.css";
 
 export default function LandlordDashboard() {
+    // Get the logged-in landlord's details from localStorage.
+  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+
   const [applications, setApplications] = useState([]);
   const [successMessage, setSuccessMessage] = useState("");
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    fetch("http://localhost:8080/rental-applications/landlord/5")
+ useEffect(() => {
+  // Check whether a landlord is logged in.
+  if (!loggedInUser || loggedInUser.role !== "LANDLORD") {
+    setError("Please log in with your landlord account.");
+    setLoading(false);
+    return;
+  }
+
+  // Fetch applications using the logged-in landlord's ID.
+  fetch(`http://localhost:8080/rental-applications/landlord/${loggedInUser.id}`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to load applications");
@@ -36,8 +47,9 @@ export default function LandlordDashboard() {
         return response.json();
       })
       .then((data) => {
+        // Show only properties belonging to the logged-in landlord.
         const landlordProperties = data.filter(
-          (property) => property.landlordId === 5,
+          (property) => property.landlordId === loggedInUser.id,
         );
 
         setProperties(landlordProperties);
@@ -85,6 +97,10 @@ export default function LandlordDashboard() {
         `http://localhost:8080/properties/${propertyId}`,
         {
           method: "DELETE",
+          headers: {
+          // Send login credentials to verify the landlord.
+          "Authorization": sessionStorage.getItem("authHeader"),
+        },
         },
       );
 

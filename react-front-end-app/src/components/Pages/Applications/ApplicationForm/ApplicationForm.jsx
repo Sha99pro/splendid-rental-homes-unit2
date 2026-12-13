@@ -1,9 +1,22 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import "./ApplicationForm.css";
 
 export default function ApplicationForm() {
   const { id } = useParams();
+  const [property, setProperty] = useState(null);
+
+  useEffect(() => {
+    fetch(`http://localhost:8080/properties/${id}`)
+      .then((response) => response.json())
+      .then((data) => {
+        setProperty(data);
+      })
+      .catch((error) => {
+        console.error("Error loading property:", error);
+      });
+  }, [id]);
+
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -11,11 +24,20 @@ export default function ApplicationForm() {
     event.preventDefault();
     setErrorMessage("");
 
+    // Get the logged-in user's details from localStorage.
+    const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+
+    // Check whether a tenant is logged in.
+    if (!loggedInUser || loggedInUser.role !== "TENANT") {
+      setErrorMessage("Please log in with your tenant account.");
+      return;
+    }
+
     const formData = new FormData(event.target);
 
     const applicationData = {
       propertyId: Number(id),
-      applicantId: 7,
+      applicantId: loggedInUser.id,
       leaseStartDate: formData.get("leaseStartDate"),
       leaseLength: Number(formData.get("leaseLength")),
       monthlyIncome: Number(formData.get("monthlyIncome")),
@@ -89,7 +111,8 @@ export default function ApplicationForm() {
           current: {
             employer: formData.get("currentEmploymentEmployer"),
             position: formData.get("currentPosition"),
-            employmentDates: formData.get("currentEmploymentDates"),
+            employmentFrom: formData.get("currentEmploymentFrom"),
+            employmentTo: formData.get("currentEmploymentTo"),
             supervisor: formData.get("currentSupervisor"),
             supervisorPhone: formData.get("currentSupervisorPhone"),
             employerAddress: formData.get("currentEmployerAddress"),
@@ -98,7 +121,8 @@ export default function ApplicationForm() {
           previous1: {
             employer: formData.get("previousEmployer1"),
             position: formData.get("previousPosition1"),
-            employmentDates: formData.get("previousEmploymentDates1"),
+            employmentFrom: formData.get("previousEmploymentFrom1"),
+            employmentTo: formData.get("previousEmploymentTo1"),
             monthlyIncome: formData.get("previousMonthlyIncome1"),
             supervisor: formData.get("previousSupervisor1"),
             supervisorPhone: formData.get("previousSupervisorPhone1"),
@@ -108,7 +132,8 @@ export default function ApplicationForm() {
           previous2: {
             employer: formData.get("previousEmployer2"),
             position: formData.get("previousPosition2"),
-            employmentDates: formData.get("previousEmploymentDates2"),
+            employmentFrom: formData.get("previousEmploymentFrom2"),
+            employmentTo: formData.get("previousEmploymentTo2"),
             monthlyIncome: formData.get("previousMonthlyIncome2"),
             supervisor: formData.get("previousSupervisor2"),
             supervisorPhone: formData.get("previousSupervisorPhone2"),
@@ -265,10 +290,20 @@ export default function ApplicationForm() {
           <section>
             <h2>1.Property &Lease:</h2>
             <label>Property</label>
-            <input type="text" name="property" required />
+            <input
+              type="text"
+              name="property"
+              value={property ? property.address : ""}
+              readOnly
+            />
 
             <label>Monthly Rent</label>
-            <input type="text" name="monthlyRent" required />
+            <input
+              type="text"
+              name="monthlyRent"
+              value={property ? property.rent : ""}
+              readOnly
+            />
 
             <label>Lease length</label>
             <input type="text" name="leaseLength" required />
@@ -328,62 +363,62 @@ export default function ApplicationForm() {
           <section>
             <h2>Roommates/ Other Occupants </h2>
             <div className="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Full Name- First, Middle, Last</th>
-                  <th>Birth date(MM/DD/YYYY)</th>
-                  <th>Relationship to you</th>
-                </tr>
-              </thead>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Full Name- First, Middle, Last</th>
+                    <th>Birth date(MM/DD/YYYY)</th>
+                    <th>Relationship to you</th>
+                  </tr>
+                </thead>
 
-              <tbody>
-                <tr>
-                  <td>
-                    <input type="text" name="occupant1Name" />
-                  </td>
-                  <td>
-                    <input type="date" name="occupant1BirthDate" />
-                  </td>
-                  <td>
-                    <input type="text" name="occupant1Relationship" />
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <input type="text" name="occupant2Name" />
-                  </td>
-                  <td>
-                    <input type="date" name="occupant2BirthDate" />
-                  </td>
-                  <td>
-                    <input type="text" name="occupant2Relationship" />
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <input type="text" name="occupant3Name" />
-                  </td>
-                  <td>
-                    <input type="date" name="occupant3BirthDate" />
-                  </td>
-                  <td>
-                    <input type="text" name="occupant3Relationship" />
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <input type="text" name="occupant4Name" />
-                  </td>
-                  <td>
-                    <input type="date" name="occupant4BirthDate" />
-                  </td>
-                  <td>
-                    <input type="text" name="occupant4Relationship" />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                <tbody>
+                  <tr>
+                    <td>
+                      <input type="text" name="occupant1Name" />
+                    </td>
+                    <td>
+                      <input type="date" name="occupant1BirthDate" />
+                    </td>
+                    <td>
+                      <input type="text" name="occupant1Relationship" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <input type="text" name="occupant2Name" />
+                    </td>
+                    <td>
+                      <input type="date" name="occupant2BirthDate" />
+                    </td>
+                    <td>
+                      <input type="text" name="occupant2Relationship" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <input type="text" name="occupant3Name" />
+                    </td>
+                    <td>
+                      <input type="date" name="occupant3BirthDate" />
+                    </td>
+                    <td>
+                      <input type="text" name="occupant3Relationship" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <input type="text" name="occupant4Name" />
+                    </td>
+                    <td>
+                      <input type="date" name="occupant4BirthDate" />
+                    </td>
+                    <td>
+                      <input type="text" name="occupant4Relationship" />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
 
@@ -394,98 +429,98 @@ export default function ApplicationForm() {
               five years.)
             </h2>
             <div className="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Current Address</th>
-                  <th>Previous Address</th>
-                  <th>Previous address</th>
-                </tr>
-              </thead>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Current Address</th>
+                    <th>Previous Address</th>
+                    <th>Previous address</th>
+                  </tr>
+                </thead>
 
-              <tbody>
-                <tr>
-                  <th>Street Address</th>
-                  <td>
-                    <input type="text" name="currentAddress" required />
-                  </td>
-                  <td>
-                    <input type="text" name="previousAddress1" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousAddress2" />
-                  </td>
-                </tr>
+                <tbody>
+                  <tr>
+                    <th>Street Address</th>
+                    <td>
+                      <input type="text" name="currentAddress" required />
+                    </td>
+                    <td>
+                      <input type="text" name="previousAddress1" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousAddress2" />
+                    </td>
+                  </tr>
 
-                <tr>
-                  <th>City, State, Zip</th>
-                  <td>
-                    <input type="text" name="currentCityStateZip" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousCityStateZip1" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousCityStateZip2" />
-                  </td>
-                </tr>
+                  <tr>
+                    <th>City, State, Zip</th>
+                    <td>
+                      <input type="text" name="currentCityStateZip" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousCityStateZip1" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousCityStateZip2" />
+                    </td>
+                  </tr>
 
-                <tr>
-                  <th>How long at this address</th>
-                  <td>
-                    <input type="text" name="currentAddressDuration" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousAddressDuration1" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousAddressDuration2" />
-                  </td>
-                </tr>
+                  <tr>
+                    <th>How long at this address</th>
+                    <td>
+                      <input type="text" name="currentAddressDuration" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousAddressDuration1" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousAddressDuration2" />
+                    </td>
+                  </tr>
 
-                <tr>
-                  <th>Manager/Owner Name</th>
-                  <td>
-                    <input type="text" name="currentManagerName" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousManagerName1" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousManagerName2" />
-                  </td>
-                </tr>
+                  <tr>
+                    <th>Manager/Owner Name</th>
+                    <td>
+                      <input type="text" name="currentManagerName" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousManagerName1" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousManagerName2" />
+                    </td>
+                  </tr>
 
-                <tr>
-                  <th>Manager/Owner Phone</th>
-                  <td>
-                    <input
-                      type="tel"
-                      pattern="[0-9]{10}"
-                      placeholder="1234567890"
-                      name="currentManagerPhone"
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="tel"
-                      pattern="[0-9]{10}"
-                      placeholder="1234567890"
-                      name="previousManagerPhone1"
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="tel"
-                      pattern="[0-9]{10}"
-                      placeholder="1234567890"
-                      name="previousManagerPhone2"
-                    />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                  <tr>
+                    <th>Manager/Owner Phone</th>
+                    <td>
+                      <input
+                        type="tel"
+                        pattern="[0-9]{10}"
+                        placeholder="1234567890"
+                        name="currentManagerPhone"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="tel"
+                        pattern="[0-9]{10}"
+                        placeholder="1234567890"
+                        name="previousManagerPhone1"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="tel"
+                        pattern="[0-9]{10}"
+                        placeholder="1234567890"
+                        name="previousManagerPhone2"
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
 
@@ -497,126 +532,150 @@ export default function ApplicationForm() {
               years & other sources of income.)
             </h2>
             <div className="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Current Employer</th>
-                  <th>Previous Employer</th>
-                  <th> Previous Employer</th>
-                </tr>
-              </thead>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Current Employer</th>
+                    <th>Previous Employer</th>
+                    <th> Previous Employer</th>
+                  </tr>
+                </thead>
 
-              <tbody>
-                <tr>
-                  <th>Employed by</th>
-                  <td>
-                    <input
-                      type="text"
-                      name="currentEmploymentEmployer"
-                      required
-                    />
-                  </td>
-                  <td>
-                    <input type="text" name="previousEmployer1" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousEmployer2" />
-                  </td>
-                </tr>
-                <tr>
-                  <th>Position</th>
-                  <td>
-                    <input type="text" name="currentPosition" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousPosition1" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousPosition2" />
-                  </td>
-                </tr>
-                <tr>
-                  <th>Dates of Employment(From...To)</th>
-                  <td>
-                    <input type="date" name="currentEmploymentDates" />
-                  </td>
-                  <td>
-                    <input type="date" name="previousEmploymentDates1" />
-                  </td>
-                  <td>
-                    <input type="date" name="previousEmploymentDates2" />
-                  </td>
-                </tr>
+                <tbody>
+                  <tr>
+                    <th>Employed by</th>
+                    <td>
+                      <input
+                        type="text"
+                        name="currentEmploymentEmployer"
+                        required
+                      />
+                    </td>
+                    <td>
+                      <input type="text" name="previousEmployer1" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousEmployer2" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>Position</th>
+                    <td>
+                      <input type="text" name="currentPosition" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousPosition1" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousPosition2" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>Dates of Employment(From...To)</th>
+                    <td>
+                      <div>
+                        <label>From:</label>
+                        <input type="date" name="currentEmploymentFrom" />
+                      </div>
 
-                <tr>
-                  <th>Monthly Income</th>
-                  <td>
-                    <input type="text" name="monthlyIncome" required />
-                  </td>
-                  <td>
-                    <input type="text" name="previousMonthlyIncome1" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousMonthlyIncome2" />
-                  </td>
-                </tr>
+                      <div>
+                        <label>To:</label>
+                        <input type="date" name="currentEmploymentTo" />
+                      </div>
+                    </td>
+                    <td>
+                      <div>
+                        <label>From:</label>
+                        <input type="date" name="previousEmploymentFrom1" />
+                      </div>
 
-                <tr>
-                  <th>Name of Supervisor</th>
-                  <td>
-                    <input type="text" name="currentSupervisor" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousSupervisor1" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousSupervisor2" />
-                  </td>
-                </tr>
+                      <div>
+                        <label>To:</label>
+                        <input type="date" name="previousEmploymentTo1" />
+                      </div>
+                    </td>
+                    <td>
+                      <div>
+                        <label>From:</label>
+                        <input type="date" name="previousEmploymentFrom2" />
+                      </div>
 
-                <tr>
-                  <th>Supervisor's Phone#</th>
-                  <td>
-                    <input
-                      type="tel"
-                      pattern="[0-9]{10}"
-                      placeholder="1234567890"
-                      name="currentSupervisorPhone"
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="tel"
-                      pattern="[0-9]{10}"
-                      placeholder="1234567890"
-                      name="previousSupervisorPhone1"
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="tel"
-                      pattern="[0-9]{10}"
-                      placeholder="1234567890"
-                      name="previousSupervisorPhone2"
-                    />
-                  </td>
-                </tr>
+                      <div>
+                        <label>To:</label>
+                        <input type="date" name="previousEmploymentTo2" />
+                      </div>
+                    </td>
+                  </tr>
 
-                <tr>
-                  <th>Address-Street, City, State, Zip</th>
-                  <td>
-                    <input type="text" name="currentEmployerAddress" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousEmployerAddress1" />
-                  </td>
-                  <td>
-                    <input type="text" name="previousEmployerAddress2" />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                  <tr>
+                    <th>Monthly Income</th>
+                    <td>
+                      <input type="text" name="monthlyIncome" required />
+                    </td>
+                    <td>
+                      <input type="text" name="previousMonthlyIncome1" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousMonthlyIncome2" />
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <th>Name of Supervisor</th>
+                    <td>
+                      <input type="text" name="currentSupervisor" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousSupervisor1" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousSupervisor2" />
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <th>Supervisor's Phone#</th>
+                    <td>
+                      <input
+                        type="tel"
+                        pattern="[0-9]{10}"
+                        placeholder="1234567890"
+                        name="currentSupervisorPhone"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="tel"
+                        pattern="[0-9]{10}"
+                        placeholder="1234567890"
+                        name="previousSupervisorPhone1"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="tel"
+                        pattern="[0-9]{10}"
+                        placeholder="1234567890"
+                        name="previousSupervisorPhone2"
+                      />
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <th>Address-Street, City, State, Zip</th>
+                    <td>
+                      <input type="text" name="currentEmployerAddress" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousEmployerAddress1" />
+                    </td>
+                    <td>
+                      <input type="text" name="previousEmployerAddress2" />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
 
@@ -624,55 +683,55 @@ export default function ApplicationForm() {
           <section>
             <h2>Other income Sources</h2>
             <div className="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Type</th>
-                  <th>Monthly Income</th>
-                  <th>Name of Provider</th>
-                  <th>Address-Street, City, State, Zip</th>
-                  <th>Phone #</th>
-                </tr>
-              </thead>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Monthly Income</th>
+                    <th>Name of Provider</th>
+                    <th>Address-Street, City, State, Zip</th>
+                    <th>Phone #</th>
+                  </tr>
+                </thead>
 
-              <tbody>
-                <tr>
-                  <td>
-                    <input type="text" name="otherIncomeType1" />
-                  </td>
-                  <td>
-                    <input type="text" name="otherMonthlyIncome1" />
-                  </td>
-                  <td>
-                    <input type="text" name="otherIncomeProvider1" />
-                  </td>
-                  <td>
-                    <input type="text" name="otherIncomeAddress1" />
-                  </td>
-                  <td>
-                    <input type="tel" name="otherIncomePhone1" />
-                  </td>
-                </tr>
+                <tbody>
+                  <tr>
+                    <td>
+                      <input type="text" name="otherIncomeType1" />
+                    </td>
+                    <td>
+                      <input type="text" name="otherMonthlyIncome1" />
+                    </td>
+                    <td>
+                      <input type="text" name="otherIncomeProvider1" />
+                    </td>
+                    <td>
+                      <input type="text" name="otherIncomeAddress1" />
+                    </td>
+                    <td>
+                      <input type="tel" name="otherIncomePhone1" />
+                    </td>
+                  </tr>
 
-                <tr>
-                  <td>
-                    <input type="text" name="otherIncomeType2" />
-                  </td>
-                  <td>
-                    <input type="text" name="otherMonthlyIncome2" />
-                  </td>
-                  <td>
-                    <input type="text" name="otherIncomeProvider2" />
-                  </td>
-                  <td>
-                    <input type="text" name="otherIncomeAddress2" />
-                  </td>
-                  <td>
-                    <input type="tel" name="otherIncomePhone2" />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                  <tr>
+                    <td>
+                      <input type="text" name="otherIncomeType2" />
+                    </td>
+                    <td>
+                      <input type="text" name="otherMonthlyIncome2" />
+                    </td>
+                    <td>
+                      <input type="text" name="otherIncomeProvider2" />
+                    </td>
+                    <td>
+                      <input type="text" name="otherIncomeAddress2" />
+                    </td>
+                    <td>
+                      <input type="tel" name="otherIncomePhone2" />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
 
@@ -701,70 +760,70 @@ export default function ApplicationForm() {
           <section>
             <h2>Vehicles</h2>
             <div className="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Make &Model</th>
-                  <th>Year</th>
-                  <th>Color</th>
-                  <th>Plate #</th>
-                  <th>State</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <input type="text" name="vehicle1MakeModel" />
-                  </td>
-                  <td>
-                    <input type="text" name="vehicle1Year" />
-                  </td>
-                  <td>
-                    <input type="text" name="vehicle1Color" />
-                  </td>
-                  <td>
-                    <input type="text" name="vehicle1Plate" />
-                  </td>
-                  <td>
-                    <input type="text" name="vehicle1State" />
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <input type="text" name="vehicle2MakeModel" />
-                  </td>
-                  <td>
-                    <input type="text" name="vehicle2Year" />
-                  </td>
-                  <td>
-                    <input type="text" name="vehicle2Color" />
-                  </td>
-                  <td>
-                    <input type="text" name="vehicle2Plate" />
-                  </td>
-                  <td>
-                    <input type="text" name="vehicle2State" />
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <input type="text" name="vehicle3MakeModel" />
-                  </td>
-                  <td>
-                    <input type="text" name="vehicle3Year" />
-                  </td>
-                  <td>
-                    <input type="text" name="vehicle3Color" />
-                  </td>
-                  <td>
-                    <input type="text" name="vehicle3Plate" />
-                  </td>
-                  <td>
-                    <input type="text" name="vehicle3State" />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Make &Model</th>
+                    <th>Year</th>
+                    <th>Color</th>
+                    <th>Plate #</th>
+                    <th>State</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <input type="text" name="vehicle1MakeModel" />
+                    </td>
+                    <td>
+                      <input type="text" name="vehicle1Year" />
+                    </td>
+                    <td>
+                      <input type="text" name="vehicle1Color" />
+                    </td>
+                    <td>
+                      <input type="text" name="vehicle1Plate" />
+                    </td>
+                    <td>
+                      <input type="text" name="vehicle1State" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <input type="text" name="vehicle2MakeModel" />
+                    </td>
+                    <td>
+                      <input type="text" name="vehicle2Year" />
+                    </td>
+                    <td>
+                      <input type="text" name="vehicle2Color" />
+                    </td>
+                    <td>
+                      <input type="text" name="vehicle2Plate" />
+                    </td>
+                    <td>
+                      <input type="text" name="vehicle2State" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <input type="text" name="vehicle3MakeModel" />
+                    </td>
+                    <td>
+                      <input type="text" name="vehicle3Year" />
+                    </td>
+                    <td>
+                      <input type="text" name="vehicle3Color" />
+                    </td>
+                    <td>
+                      <input type="text" name="vehicle3Plate" />
+                    </td>
+                    <td>
+                      <input type="text" name="vehicle3State" />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
 

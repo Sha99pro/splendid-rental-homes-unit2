@@ -1,3 +1,4 @@
+
 package com.splendid.splendid_rental_homes;
 
 import org.springframework.boot.SpringApplication;
@@ -9,5 +10,4 @@ public class SplendidRentalHomesApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(SplendidRentalHomesApplication.class, args);
 	}
-
 }

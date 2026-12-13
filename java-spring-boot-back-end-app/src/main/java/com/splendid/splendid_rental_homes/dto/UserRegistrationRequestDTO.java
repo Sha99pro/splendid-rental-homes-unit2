@@ -1,4 +1,3 @@
-
 package com.splendid.splendid_rental_homes.dto;
 
 // This class holds the information entered by a new tenant
@@ -10,6 +9,7 @@ public class UserRegistrationRequestDTO {
     private String email;
     private String password;
     private String phone;
+    private String role;
 
     // Getters and setters allow the controller to access these values.
 
@@ -51,5 +51,13 @@ public class UserRegistrationRequestDTO {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 }
