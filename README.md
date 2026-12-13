@@ -4,9 +4,9 @@
 
 Splendid Rental Homes is a full-stack rental property management application designed to help landlords manage rental properties and tenants find homes and submit rental applications.
 
-Tenants can browse available properties, view property details and images, and submit rental applications. Landlords can manage their properties, upload property images, review applications, and approve or reject applications.
+Tenants can browse available properties, view property details and images, and submit rental applications. Landlords can manage their properties, upload and manage property images, review applications, and approve or reject applications.
 
-The application uses React for the frontend, Java and Spring Boot for the backend, and MySQL to store application information.
+The application uses React for the frontend, Java and Spring Boot for the backend, and MySQL for database management.
 
 ## 2. Project Goals
 
@@ -21,6 +21,7 @@ The main goals of this project are:
 - Allow landlords to review and manage rental applications.
 - Allow tenants to view their application statuses.
 - Store application information in a MySQL database.
+- Implement authentication and role-based access.
 - Create a responsive application for desktop, tablet, and mobile devices.
 
 ## 3. Main Features
@@ -33,10 +34,10 @@ Users can:
 
 - Register an account.
 - Log in using their credentials.
-- Access the application based on their user role.
+- Access application functionality based on their user role.
 - Retrieve information about the currently authenticated user.
 
-The backend uses Spring Security and HTTP Basic authentication for protected requests.
+The backend uses Spring Security and HTTP Basic authentication to protect application endpoints.
 
 ### 3.2 Landlord Property Management
 
@@ -69,7 +70,7 @@ Property information includes:
 
 ### 3.3 Property Image Management
 
-Landlords can manage images for their properties.
+Landlords can manage images associated with their properties.
 
 Features include:
 
@@ -79,7 +80,7 @@ Features include:
 - Delete property images.
 - Associate multiple images with a property.
 
-Uploaded image information and image data are stored in the MySQL database using the `PropertyImage` entity.
+The `PropertyImage` entity stores image information, including the original image name and binary image data in MySQL.
 
 ### 3.4 Property Listings and Search
 
@@ -138,13 +139,13 @@ The application form collects information such as:
 - Message to the landlord.
 - Signature and cosigner information.
 
-The frontend sends application information to the Spring Boot backend. The backend saves the application in MySQL.
+The frontend sends application information to the Spring Boot backend, which saves the application in MySQL.
 
 Additional application form information is stored in the `applicationDetails` JSON field.
 
 New applications receive a **Pending** status.
 
-The backend also prevents duplicate active applications from the same tenant for the same property.
+The backend also prevents duplicate active applications from the same tenant for the same property. Tenants can submit another application after a previous application is no longer active.
 
 ### 3.7 Tenant Dashboard
 
@@ -224,13 +225,13 @@ The updated status is displayed on the tenant and landlord dashboards.
 - **Spring Web:** Creates REST API controllers.
 - **Spring Data JPA:** Communicates with the database.
 - **Hibernate:** Maps Java entities to database tables.
-- **Spring Security:** Handles authentication and authorization.
+- **Spring Security:** Handles authentication and access control.
 
 ### Database
 
 - **MySQL:** Stores users, properties, property images, and rental applications.
 
-### Development Tools
+### Development and Testing Tools
 
 - IntelliJ IDEA
 - Visual Studio Code
@@ -264,6 +265,8 @@ It includes:
 - **Models (Entities):** Represent database information.
 - **Repositories:** Retrieve, save, update, and delete database records.
 - **DTOs:** Transfer information between the backend and frontend.
+- **Services:** Handle application-related business logic where implemented.
+- **Configuration:** Defines application settings, CORS, and security configuration.
 - **Security:** Handles authentication and access control.
 
 ### Database – MySQL
@@ -273,9 +276,9 @@ MySQL stores the application's information so it can be retrieved and updated.
 ### How the Application Works
 
 1. A tenant or landlord interacts with the React frontend.
-2. React sends a request to the Spring Boot backend.
+2. React sends an HTTP request to the Spring Boot backend.
 3. A backend controller receives the request.
-4. The backend uses repositories to communicate with MySQL.
+4. The backend processes the request and uses repositories to communicate with MySQL.
 5. MySQL stores or returns the requested information.
 6. The backend sends a response to the frontend.
 7. React displays the information or updated results.
@@ -372,11 +375,11 @@ The dashboards retrieve and display information from these existing database ent
 
 The Spring Boot backend provides REST API endpoints for communication with the React frontend.
 
-### 7.1 Authentication API
-
 Base URL:
 
-`http://localhost:8080/auth`
+`http://localhost:8080`
+
+### 7.1 Authentication API
 
 | HTTP Method | Endpoint | Purpose |
 |---|---|---|
@@ -385,10 +388,6 @@ Base URL:
 | GET | `/auth/current-user` | Retrieve the authenticated user's information |
 
 ### 7.2 Property API
-
-Base URL:
-
-`http://localhost:8080/properties`
 
 | HTTP Method | Endpoint | Purpose |
 |---|---|---|
@@ -400,10 +399,6 @@ Base URL:
 
 ### 7.3 Property Image API
 
-Base URL:
-
-`http://localhost:8080/property-images`
-
 | HTTP Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/property-images` | Retrieve property images |
@@ -413,10 +408,6 @@ Base URL:
 | DELETE | `/property-images/{id}` | Delete a property image |
 
 ### 7.4 Rental Application API
-
-Base URL:
-
-`http://localhost:8080/rental-applications`
 
 | HTTP Method | Endpoint | Purpose |
 |---|---|---|
@@ -428,6 +419,8 @@ Base URL:
 | PUT | `/rental-applications/{id}/status` | Update an application status |
 | DELETE | `/rental-applications/{id}` | Delete a rental application |
 
+Protected endpoints require the appropriate authentication and authorization.
+
 ## 8. Project Structure
 
 The GitHub repository contains separate folders for the backend and frontend applications.
@@ -437,18 +430,22 @@ splendid-rental-homes-unit2/
 │
 ├── java-spring-boot-back-end-app/
 │   ├── src/
-│   │   └── main/
-│   │       ├── java/
-│   │       │   └── com/splendid/splendid_rental_homes/
-│   │       │       ├── config/
-│   │       │       ├── controller/
-│   │       │       ├── dto/
-│   │       │       ├── model/
-│   │       │       └── repository/
-│   │       │
-│   │       └── resources/
-│   │           └── application.properties
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   └── com/splendid/splendid_rental_homes/
+│   │   │   │       ├── config/
+│   │   │   │       ├── controller/
+│   │   │   │       ├── dto/
+│   │   │   │       ├── model/
+│   │   │   │       ├── repository/
+│   │   │   │       └── service/
+│   │   │   │
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   │
+│   │   └── test/
 │   │
+│   ├── pom.xml
 │   └── ...
 │
 ├── react-front-end-app/
@@ -462,8 +459,11 @@ splendid-rental-homes-unit2/
 │   ├── package.json
 │   └── vite.config.js
 │
-└── README.md
+├── README.md
+└── ...
 ```
+
+The backend includes configuration, controllers, DTOs, models, repositories, and services. The frontend contains React components, pages, and application files.
 
 ## 9. Installation and Setup
 
@@ -501,14 +501,15 @@ cd splendid-rental-homes-unit2
 CREATE DATABASE splendid_rental_homes;
 ```
 
-The Spring Boot application uses Hibernate to create or update database tables based on the entity classes.
+The Spring Boot application uses Hibernate to create or update database tables based on the entity classes and the configured JPA settings.
 
-### Step 3: Set Up the Backend
+### Step 3: Configure the Backend
 
 1. Open IntelliJ IDEA.
 2. Open the `java-spring-boot-back-end-app` folder.
-3. Create a `.env` file in the backend project root.
-4. Add your MySQL connection information:
+3. Configure the database environment variables for the Spring Boot application.
+
+Use the following values as a reference:
 
 ```properties
 DB_URL=jdbc:mysql://localhost:3306/splendid_rental_homes
@@ -516,9 +517,12 @@ DB_USERNAME=your_mysql_username
 DB_PASSWORD=your_mysql_password
 ```
 
-5. Replace the example values with your own MySQL credentials.
-6. Make sure MySQL Server is running.
-7. Run `SplendidRentalHomesApplication.java` in IntelliJ IDEA.
+Replace the example values with your own MySQL credentials.
+
+**Important:** A regular `.env` file is not automatically loaded by Spring Boot unless an additional configuration or tool is used. Make sure these variables are supplied through your configured environment-variable method, such as the IntelliJ run configuration or an installed environment-file integration.
+
+4. Make sure MySQL Server is running.
+5. Run `SplendidRentalHomesApplication.java` in IntelliJ IDEA.
 
 The backend should start at:
 
@@ -562,13 +566,13 @@ Make sure all three are running:
 
 The React frontend communicates with Spring Boot, and Spring Boot communicates with MySQL.
 
-**Important:** The `.env` file contains private database credentials. Never upload real database usernames or passwords to GitHub. Keep the `.env` file excluded from Git tracking.
+**Important:** Database credentials must remain private. Never upload real database usernames or passwords to GitHub. Keep `.env` and other files containing private credentials excluded from Git tracking. A `.env.example` file can be included with placeholder values for setup guidance.
 
 ## 10. Testing
 
 The application was tested during development using Postman, MySQL Workbench, and the React frontend.
 
-### Backend Testing
+### Backend API Testing
 
 Postman was used to test:
 
@@ -582,6 +586,7 @@ Postman was used to test:
 - Retrieving applications for landlords and tenants.
 - Updating application statuses.
 - Duplicate active application handling.
+- Authentication and protected endpoint access.
 
 ### Database Testing
 
@@ -613,17 +618,36 @@ Testing included:
 - Checking that changes were saved in MySQL.
 - Checking responsive layouts on different screen sizes.
 
+The testing described above covers manual testing performed during development. Automated test coverage can be added as a future improvement.
+
 ## 11. Project Planning and Database Design
 
-Project planning helped organize the application features and database structure.
+Project planning helped organize application requirements, features, and database relationships.
 
-Planning and project management included user stories, a Kanban board, and an Entity Relationship Diagram.
+Planning and project management included:
+
+- User stories to identify application requirements.
+- A Kanban board to organize and track development tasks.
+- An Entity Relationship Diagram (ERD) to plan the database structure.
+- GitHub branches and pull requests to organize development work.
+
+### Kanban Board
+
+Project tasks and development progress were tracked using GitHub Projects.
+
+[View Splendid Rental Homes Project Board](https://github.com/users/Sha99pro/projects/2/views/1)
 
 ### Entity Relationship Diagram (ERD)
 
 The database design was created using dbdiagram.io.
 
 [View Splendid Rental Homes ERD](https://dbdiagram.io/d/Splendid-Rental-ERD-diagram-6b04d0754af980b2fb65da08)
+
+### Wireframe
+
+The application wireframe was used during the planning and design process.
+
+[View Splendid Rental Homes Wireframe](https://miro.com/app/board/uXjVHyjqppU=/?share_link_id=863235376971)
 
 ## 12. Git and GitHub Workflow
 
@@ -663,6 +687,7 @@ Possible future improvements include:
 - Add more advanced property search and filtering options.
 - Improve property image galleries.
 - Add more rental management features.
+- Expand automated testing.
 - Deploy the application so users can access it online.
 
 ## 15. Learning Experience
@@ -686,4 +711,4 @@ During this project, I practiced how to:
 - Use Git and GitHub to manage code changes and pull requests.
 - Find and fix problems while connecting the frontend, backend, and database.
 
-This project helped me gain hands-on experience developing and testing a full-stack application.
+This project helped me gain hands-on experience developing, testing, and maintaining a full-stack application.
