@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PropertyCard from "../PropertyCard/PropertyCard";
 import "./Properties.css";
 
@@ -48,7 +48,7 @@ export const properties = [
   },
   {
     id: 2,
-    title: "Family Home",
+    title: "Single Family Home",
     city: "Wentzville, MO",
     address: "124 Intrepid Ave Wentzville, MO 65536",
     rent: 1600,
@@ -87,7 +87,7 @@ export const properties = [
   },
   {
     id: 3,
-    title: "Family Home",
+    title: "Single Family Home",
     city: "O'fallon, MO",
     address: "159 Joseph St Ofallon, MO 63366",
     rent: 2000,
@@ -123,7 +123,7 @@ export const properties = [
   },
   {
     id: 4,
-    title: "Family Home",
+    title: "Single Family Home",
     city: "Wentzville, MO",
     address: "100 Dry Brook Rd Wentzville, MO 63356",
     rent: 1750,
@@ -159,7 +159,7 @@ export const properties = [
   },
   {
     id: 5,
-    title: "Family Home",
+    title: "Single Family Home",
     city: "Wentzville, MO",
     address: "1 Prairie Point Dr Wentzville, MO 63367",
     rent: 1900,
@@ -197,7 +197,7 @@ export const properties = [
   },
   {
     id: 6,
-    title: "Family Home",
+    title: "Single Family Home",
     city: "O'fallon, MO",
     address: "204 N Main St.  O'fallon, MO 63366",
     rent: 1950,
@@ -234,7 +234,7 @@ export const properties = [
   },
   {
     id: 7,
-    title: "Family Home",
+    title: "Single Family Home",
     city: "Saint Peters, MO",
     address: "100 Grenache Blanc Blvd Saint Peters, MO 63105",
     rent: 2000,
@@ -568,11 +568,75 @@ const RENT_FILTER = Object.freeze({
 });
 
 export default function Properties() {
+  const [properties, setProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [rent, setRent] = useState(RENT_FILTER.ALL);
   const [homeType, setHomeType] = useState("All");
   const [bedrooms, setBedrooms] = useState("All");
   const [bathrooms, setBathrooms] = useState("All");
   const [location, setLocation] = useState("All");
+
+  const clearFilters = () => {
+    setRent("All");
+    setHomeType("All");
+    setBedrooms("All");
+    setBathrooms("All");
+    setLocation("All");
+  };
+
+  useEffect(() => {
+    fetch("http://localhost:8080/properties")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Unable to load properties.");
+        }
+        return response.json();
+      })
+      .then(async (data) => {
+        const propertiesWithImages = await Promise.all(
+          data.map(async (property) => {
+            const imageResponse = await fetch(
+              `http://localhost:8080/property-images/property/${property.id}`,
+            );
+
+            if (!imageResponse.ok) {
+              return { ...property, images: [] };
+            }
+
+            const images = await imageResponse.json();
+
+            return {
+  ...property,
+
+  // Get the correct image path for old and newly uploaded images.
+  images: images.map((image) => {
+    // New images are stored in MySQL.
+    if (image.imageName) {
+      return `http://localhost:8080/property-images/${image.id}/file`;
+    }
+
+    // Keep existing online image URLs working.
+    if (image.imageUrl?.startsWith("http")) {
+      return image.imageUrl;
+    }
+
+    // Load older images from the frontend public folder.
+    return `${import.meta.env.BASE_URL}${image.imageUrl?.replace(/^\/+/, "")}`;
+  }),
+};
+          }),
+        );
+
+        setProperties(propertiesWithImages);
+      })
+      .catch(() => {
+        setError("Unable to load properties. Please try again later.");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
 
   const filteredProperties = properties.filter((property) => {
     let matchesRent = true;
@@ -589,7 +653,8 @@ export default function Properties() {
     }
 
     const matchesLocation = location === "All" || property.city === location;
-    const matchesHomeType = homeType === "All" || property.type === homeType;
+    const matchesHomeType =
+      homeType === "All" || property.propertyType === homeType;
     const matchesBedrooms =
       bedrooms === "All" || property.bedrooms === Number(bedrooms);
     const matchesBathrooms =
@@ -619,9 +684,9 @@ export default function Properties() {
           onChange={(event) => setLocation(event.target.value)}
         >
           <option value="All">All Locations</option>
-          <option value="Lake Saint Louis, MO">Lake Saint Louis, MO</option>
+          <option value="Lake St. Louis">Lake Saint Louis, MO</option>
           <option value="Wentzville, MO">Wentzville, MO</option>
-          <option value="O'fallon, MO">O'fallon, MO</option>
+          <option value="O'Fallon">O'Fallon, MO</option>
           <option value="Saint Peters, MO">Saint Peters, MO</option>
         </select>
 
@@ -637,7 +702,7 @@ export default function Properties() {
           onChange={(event) => setHomeType(event.target.value)}
         >
           <option value="All">Home Type</option>
-          <option value="Single Family Home">Single Family Home</option>
+          <option value="Single-family home">Single Family Home</option>
           <option value="Apartment">Apartment</option>
           <option value="Townhome">Townhome</option>
           <option value="Condo">Condo</option>
@@ -663,27 +728,37 @@ export default function Properties() {
           <option value="2.5">2.5 bath</option>
           <option value="3">3 bath</option>
         </select>
+
+        <button type="button" onClick={clearFilters}>
+          {" "}
+          Clear Filters
+        </button>
       </div>
 
       {/* Number of listings */}
-      <h2>
-        {filteredProperties.length} out of {properties.length} listings
-      </h2>
+      {loading ? (
+        <p>Loading properties...</p>
+      ) : error ? (
+        <p>{error}</p>
+      ) : (
+        <>
+          <h2>
+            {filteredProperties.length} out of {properties.length} listings
+          </h2>
 
-      {/* Property Card child component use */}
-      <div className="property-grid">
-        {filteredProperties.map((property) => (
-          <PropertyCard key={property.id} property={property} />
-        ))}
-      </div>
+          <div className="property-grid">
+            {filteredProperties.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
+          </div>
 
-      {/* No results */}
-
-      {filteredProperties.length === 0 && (
-        <div className="no-results">
-          <h2> No results found</h2>
-          <p> Change searching. </p>
-        </div>
+          {filteredProperties.length === 0 && (
+            <div className="no-results">
+              <h2>No results found</h2>
+              <p>Change searching.</p>
+            </div>
+          )}
+        </>
       )}
     </main>
   );

@@ -1,17 +1,179 @@
-import { properties } from "../Properties/Properties";
-import { useParams } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
 import "./PropertyDetails.css";
 
 export default function PropertyDetails() {
+  // Get the logged-in user's details.
+  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+
+  // Check whether the logged-in user is a landlord.
+  const isLandlord = loggedInUser?.role === "LANDLORD";
+
   const { id } = useParams();
 
-  const property = properties.find((property) => property.id === Number(id));
+  const [property, setProperty] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [editingImageId, setEditingImageId] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [newImage, setNewImage] = useState(null);
 
-  if (!property) {
+  // Get the correct image address for old and newly uploaded images.
+function getImageUrl(image) {
+  // New images are loaded from the Spring Boot backend.
+  if (image.imageName) {
+    return `http://localhost:8080/property-images/${image.id}/file`;
+  }
+
+  // Keep existing online image URLs working.
+  if (image.imageUrl?.startsWith("http")) {
+    return image.imageUrl;
+  }
+
+  // Load older images saved in the frontend public folder.
+  return `${import.meta.env.BASE_URL}${image.imageUrl?.replace(/^\/+/, "")}`;
+}
+
+  /* DELETING IMAGE */
+  async function handleDeleteImage(imageId) {
+    try {
+      const response = await fetch(
+        `http://localhost:8080/property-images/${imageId}`,
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+
+            // Send login credentials to verify the landlord.
+            Authorization: sessionStorage.getItem("authHeader"),
+          },
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to delete image");
+      }
+
+      setProperty({
+        ...property,
+        images: property.images.filter((image) => image.id !== imageId),
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  /* ADDING IMAGE */
+  // Add a new image to the property.
+async function handleAddImage() {
+  if (!newImage) return;
+
+  try {
+    const imageFormData = new FormData();
+    imageFormData.append("propertyId", property.id);
+    imageFormData.append("image", newImage);
+
+    const response = await fetch("http://localhost:8080/property-images", {
+      method: "POST",
+      headers: {
+        Authorization: sessionStorage.getItem("authHeader"),
+      },
+      body: imageFormData,
+    });
+
+    if (!response.ok) {
+      throw new Error("Unable to add image.");
+    }
+
+    const savedImage = await response.json();
+
+    setProperty({
+      ...property,
+      images: [...property.images, savedImage],
+    });
+
+    setNewImage(null);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Replace an existing image with a new image file.
+async function handleUpdateImage(imageId) {
+  if (!selectedImage) return;
+
+  try {
+    const imageFormData = new FormData();
+    imageFormData.append("propertyId", property.id);
+    imageFormData.append("image", selectedImage);
+
+    const response = await fetch(
+      `http://localhost:8080/property-images/${imageId}`,
+      {
+        method: "PUT",
+        headers: {
+          Authorization: sessionStorage.getItem("authHeader"),
+        },
+        body: imageFormData,
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Unable to update image.");
+    }
+
+    const updatedImage = await response.json();
+
+    setProperty({
+      ...property,
+      images: property.images.map((image) =>
+        image.id === imageId ? updatedImage : image
+      ),
+    });
+
+    setEditingImageId(null);
+    setSelectedImage(null);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+  useEffect(() => {
+    fetch(`http://localhost:8080/properties/${id}`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Property not found");
+        }
+        return response.json();
+      })
+      .then(async (data) => {
+        const imageResponse = await fetch(
+          `http://localhost:8080/property-images/property/${id}`,
+        );
+
+        if (!imageResponse.ok) {
+          throw new Error("Unable to load property images");
+        }
+
+        const images = await imageResponse.json();
+
+        setProperty({
+          ...data,
+          images: images,
+        });
+      })
+      .catch((error) => setError(error.message))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  if (loading) {
+    return <p>Loading property details...</p>;
+  }
+
+  if (error || !property) {
     return (
       <main>
-        <h2>The property you searching is not found.</h2>
+        <h2>{error || "The property you are searching for was not found."}</h2>
         <Link to="/properties">Back to properties</Link>
       </main>
     );
@@ -21,20 +183,40 @@ export default function PropertyDetails() {
     <main className="property-details-page">
       {/*Main Image*/}
       <div className="main-property-image">
-        <img src={property.images[0]} alt={property.title} />
+        <img
+          src={
+            property.images?.[0]
+              ? getImageUrl(property.images[0])
+              : `${import.meta.env.BASE_URL}images/house1/1.jpg`
+          }
+          alt={property.title || property.address}
+        />
       </div>
 
       <section className="property-information">
-        <strong>
-          <h1>{property.title}</h1>
-        </strong>
+        <h1>{property.title || property.address}</h1>
+
         <p>
-          <strong>{property.type}</strong>
+          {property.address}, {property.city}, {property.state}{" "}
+          {property.zipCode}
         </p>
-        <p>{property.address}</p>
-        <p>{property.rent}</p>
-        {property.bedrooms} Bedrooms |{property.bathrooms} bathrooms |
-        {property.sqft} sqft
+
+        <p>
+          <strong>
+            {"$"}
+            {property.rent} / month
+          </strong>
+        </p>
+
+        <p>
+          {property.propertyType} | {property.squareFeet} sqft
+        </p>
+
+        <p>
+          {property.bedrooms} Bedrooms | {property.bathrooms} Bathrooms
+        </p>
+
+        <p>{property.available ? "Available" : "Not Available"}</p>
       </section>
 
       <div>
@@ -45,9 +227,12 @@ export default function PropertyDetails() {
       <section className="property-amenities">
         <h2>Amenities</h2>
         <ul>
-          {property.amenities.map((amenity, index) => (
-            <li key={index}> {amenity} </li>
-          ))}
+          {(property.amenities || "")
+            .split(",")
+            .filter((amenity) => amenity.trim() !== "")
+            .map((amenity, index) => (
+              <li key={index}>{amenity.trim()}</li>
+            ))}
         </ul>
       </section>
 
@@ -55,19 +240,69 @@ export default function PropertyDetails() {
       <section>
         <h2>Property Pictures</h2>
 
+        {isLandlord && (
+        <div>
+          <input
+  type="file"
+  accept="image/*"
+  onChange={(event) => setNewImage(event.target.files[0])}
+/>
+
+<button onClick={handleAddImage} disabled={!newImage}>
+  Add Image
+</button>
+        </div>
+        )}
+
         <div className="gallery-grid">
-          {property.images.map((image, index) => (
-            <img
-              key={index}
-              src={image}
-              alt={`${property.title} ${index + 1}`}
-            />
+          {property.images.map((image) => (
+            <div key={image.id}>
+              <img src={getImageUrl(image)} alt={property.title} />
+
+              {isLandlord && (
+                <>
+                  <button
+                    onClick={() => {
+                      setEditingImageId(image.id);
+                      setUpdatedImageUrl(image.imageUrl);
+                    }}
+                  >
+                    Edit Image
+                  </button>
+
+                  {editingImageId === image.id && (
+                    <div>
+                      <input
+  type="file"
+  accept="image/*"
+  onChange={(event) => setSelectedImage(event.target.files[0])}
+/>
+
+<button
+  onClick={() => handleUpdateImage(image.id)}
+  disabled={!selectedImage}
+>
+  Save Image
+</button>
+
+                      <button onClick={() => setEditingImageId(null)}>
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+
+                  <button onClick={() => handleDeleteImage(image.id)}>
+                    Delete Image
+                  </button>
+                </>
+              )}
+            </div>
           ))}
         </div>
       </section>
 
       <section>
-        <Link className="apply-now" to="/application-form">
+        <Link className="apply-now" to={`/application-form/${property.id}`}>
           APPLY NOW
         </Link>{" "}
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -81,29 +316,37 @@ export default function PropertyDetails() {
         <h2> Contact landlord</h2>
         <p>
           <strong>Name: </strong>
-          {property.landlord}
+          {property.contactName}
         </p>
         <p>
           <strong>Email: </strong>
-          {property.email}
+          {property.contactEmail}
         </p>
         <p>
           <strong>Ph# </strong>
-          {property.phone}
+          {property.contactPhone}
         </p>
       </section>
 
-      {/* Rental info*/}
-      <p>
-        <strong>Security Deposit:</strong> ${property.deposit}
-      </p>
-      <p>
-        <strong>Application Fee:</strong> ${property.applicationFee}
-      </p>
-      <p>
-        <strong>Lease term: </strong>
-        {property.leaseTerm}
-      </p>
+      {/* Rental info */}
+      <section className="rental-information">
+        <p>
+          <strong>Security Deposit: </strong>
+          {"$"}
+          {property.securityDeposit}
+        </p>
+
+        <p>
+          <strong>Application Fee: </strong>
+          {"$"}
+          {property.applicationFee}
+        </p>
+
+        <p>
+          <strong>Lease Term: </strong>
+          {property.leaseTerm}
+        </p>
+      </section>
 
       <Link className="back-to-properties" to="/properties">
         Back to Properties

@@ -12,7 +12,6 @@
   margin-bottom: 30px;
 }
 
-
 /* DASHBOARD HEADER */
 
 .dashboard-header {
@@ -24,7 +23,6 @@
 .dashboard-header p {
   margin: 0;
 }
-
 
 /* SUMMARY CARDS */
 
@@ -54,7 +52,6 @@
   font-weight: bold;
 }
 
-
 /* TABLE */
 
 .landlord-dashboard table {
@@ -75,6 +72,9 @@
   color: white;
 }
 
+.landlord-dashboard td{
+  text-align: center;
+}
 
 /* BUTTONS */
 
@@ -99,7 +99,6 @@
   cursor: pointer;
 }
 
-
 /* MOBILE */
 
 @media (max-width: 600px) {
@@ -121,4 +120,125 @@
     display: block;
     overflow-x: auto;
   }
+}
+
+/* APPLICATION STATUS BADGES */
+
+.approved-badge {
+  display: inline-block;
+  background-color: #d4edda;
+  color: #155724;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.pending-badge {
+  display: inline-block;
+  background-color: #fff3cd;
+  color: #856404;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.rejected-badge {
+  display: inline-block;
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+/* APPROVE AND REJECT BUTTONS */
+.application-actions button{
+ padding: 7px 12px;
+ border: none;
+ border-radius: 5px;
+ font-size: 13px;
+ font-weight: 600;
+ cursor: pointer;
+ margin: 3px;
+}
+
+.application-actions button:first-child{
+  background-color: #21867a;
+  color:white;
+}
+
+.application-actions button:first-child:hover{
+  background-color: #176b62;
+}
+
+.application-actions button:last-child{
+  background-color: #dc3545;
+  color:white;
+}
+
+.application-actions button:last-child:hover{
+  background-color: #b02a37;
+}
+
+/* TABLET RESPONSIVENESS */
+@media (max-width: 768px){
+  .landlord-dashboard{
+    padding: 15px;;
+  }
+
+  .summary-cards{
+    flex-wrap:wrap;
+  }
+
+  .summary-card{
+    min-width: 200px;
+  }
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px){
+  .landlord-dashboard{
+    padding: 10px;
+    margin: 10px auto;
+  }
+
+  .dashboard-header{
+    flex-direction:column;
+    align-items:flex-start;
+    gap: 15px;
+  }
+
+  .summary-cards{
+     flex-direction:column;
+     gap: 12px;
+  }
+
+  .summary-card{
+     width:100%;
+     box-sizing:border-box;
+  }
+
+  .landlord-dashboard table{
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .landlord-dashboard th,
+  .landlord-dashboard td{
+    padding: 10px;
+  }
+}
+
+.table-container{
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table-container table{
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
 }

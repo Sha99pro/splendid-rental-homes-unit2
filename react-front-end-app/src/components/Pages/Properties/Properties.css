@@ -74,11 +74,22 @@
 
   .property-card {
     width: 100%;
-    box-sizing:border-box;
+    box-sizing: border-box;
   }
 
   .property-card img {
     height: auto;
-    width:100%;
+    width: 100%;
   }
+}
+
+.loading-message,
+.error-message {
+  text-align: center;
+  margin: 30px 0;
+  font-size: 18px;
+}
+
+.error-message {
+  color: #b42318;
 }

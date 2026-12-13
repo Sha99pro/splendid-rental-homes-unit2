@@ -1,221 +1,296 @@
-import { applications } from "../../../Data/Applications";
-import { useState } from "react";
-import { useParams } from "react-router-dom";
-import { Link } from "react-router-dom";
-import "./ApplicationDetails.css"
+import { useState, useEffect } from "react";
+import { useParams, Link } from "react-router-dom";
+import "./ApplicationDetails.css";
 
 export default function ApplicationDetails() {
+  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
   const { id } = useParams();
 
-  const application = applications.find(
-    (application) => application.id === Number(id),
-  );
-  const [status, setStatus] = useState(
-    application ? application.status : "Pending",
-  );
+  const [application, setApplication] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  if (!application) {
+  useEffect(() => {
+    async function getApplicationDetails() {
+      try {
+        const response = await fetch(
+          `http://localhost:8080/rental-applications/${id}`,
+        );
+
+        if (!response.ok) {
+          setErrorMessage("Application not found.");
+          return;
+        }
+
+        const data = await response.json();
+        setApplication(data);
+      } catch (error) {
+        setErrorMessage("Something went wrong. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    getApplicationDetails();
+  }, [id]);
+
+  if (loading) {
     return (
-      <main>
-        <h1> Application Not found</h1>
-
-        <Link to="/applications">Back to Applications</Link>
+      <main className="application-details">
+        <h1>Loading Application...</h1>
       </main>
     );
   }
 
+  if (errorMessage) {
+    return (
+      <main className="application-details">
+        <h1>{errorMessage}</h1>
+        <Link to="/landlord-dashboard" className="back-button">
+          Back to Dashboard
+        </Link>
+      </main>
+    );
+  }
+
+  // Read the additional information saved as JSON
+  let details = {};
+
+  try {
+    details = application.applicationDetails
+      ? JSON.parse(application.applicationDetails)
+      : {};
+  } catch (error) {
+    details = {};
+  }
+
+  // Get the different application sections
+  const personal = details.personalDetails || {};
+  const property = details.propertyDetails || {};
+  const occupants = (details.occupants || []).filter(
+    (person) => person.name || person.birthDate || person.relationship,
+  );
+  const rental = details.rentalHistory || {};
+  const employment = details.employmentHistory || {};
+  const otherIncome = details.otherIncomeSources || [];
+  const emergency = details.emergencyContact || {};
+  const vehicles = details.vehicles || [];
+  const otherInfo = details.otherInformation || {};
+  const agreement = details.agreement || {};
+  const coSigner = details.coSigner || {};
+
+  const showValue = (value) => value || "Not provided";
+
   return (
     <main className="application-details">
-      <h1> Application Details</h1>
-
-      {/* property & lease */}
+      <h1>Application Details</h1>
+      {/* PROPERTY INFORMATION */}
       <section>
-        <h2>Property & Lease</h2>
-        <p> Property:{application.property}</p>
-        <p>Rent:${application.rent}</p>
-        <p>Lease Length:{application.leaseTerm}</p>
-        <p>Start Date:{application.startDate}</p>
+        <h2>Property Information</h2>
+        <p>Application ID: {application.id}</p>
+        <p>Property ID: {application.propertyId}</p>
+        <p>Property Address: {application.propertyAddress?.trim()}</p>
+        <p>Monthly Rent: ${showValue(property.monthlyRent)}</p>
       </section>
-
-      {/*Personal info */}
+      {/* APPLICANT INFORMATION */}
       <section>
         <h2>Applicant Information</h2>
-        <p>First Name:{application.firstName}</p>
-        <p>Last Name: {application.lastName}</p>
-        <p>Date of Birth: {application.dateOfBirth}</p>
-        <p>ID number: {application.idNumber}</p>
-        <p>Phone:{application.phone}</p>
-        <p>Email: {application.email}</p>
-        <p>Employer: {application.employer}</p>
+        <p>
+          First Name:{" "}
+          {showValue(personal.firstName || application.applicantFirstName)}
+        </p>
+        <p>
+          Last Name:{" "}
+          {showValue(personal.lastName || application.applicantLastName)}
+        </p>
+        <p>Email: {showValue(personal.email || application.applicantEmail)}</p>
+        <p>Applicant ID: {application.applicantId}</p>
+        <p>Date of Birth: {showValue(personal.dateOfBirth)}</p>
+        <p>Phone: {showValue(personal.phone)}</p>
+        <p>Employer Phone: {showValue(personal.employerPhone)}</p>
+        <p>Current Address: {showValue(application.currentAddress)}</p>
+        <p>Employer: {showValue(application.currentEmployer)}</p>
+        <p>Monthly Income: ${application.monthlyIncome}</p>
       </section>
-
-      {/* Roommates/other Occupants */}
+      {/* LEASE INFORMATION */}
       <section>
-        <h2> Roommates/other Occupants</h2>
-        {application.occupants.map((person, index) => {
-          return(
-          <div key={index}>
-            <p>First Name: {person.firstName}</p>
-            <p>Middle Name: {person.middleName}</p>
-            <p>Last Name: {person.lastName}</p>
-            <p>Date of Birth: {person.dateOfBirth}</p>
-            <p>Relationship: {person.relationship}</p>
-          </div>
-          );
-        })}
+        <h2>Lease Information</h2>
+        <p>Lease Start Date: {application.leaseStartDate}</p>
+        <p>Lease Length: {application.leaseLength} months</p>
       </section>
-
-      {/*Rental History */}
+      {/* OCCUPANTS */}
       <section>
-        <h2>Rental History</h2>
-        {application.rentalHistory.map((address, index) => (
+        <h2>Occupants</h2>
+        <p>Household Size: {occupants.length}</p>
+
+        {occupants.map((person, index) => (
           <div key={index}>
-            <h3>{address.type}</h3>
-            <p>Street:{address.street}</p>
-            <p>City:{address.city}</p>
-            <p>State:{address.state}</p>
-            <p>Zip:{address.zip}</p>
-            <p>How Long: {address.howLong}</p>
-            <p>Manger/Owner Name:{address.managerName}</p>
-            <p>Manager/Owner Phone:{address.managerPhone}</p>
+            <h3>Occupant {index + 1}</h3>
+            <p>Name: {showValue(person.name)}</p>
+            <p>Date of Birth: {showValue(person.birthDate)}</p>
+            <p>Relationship: {showValue(person.relationship)}</p>
           </div>
         ))}
       </section>
+      {/* RENTAL HISTORY */}
+      <section>
+        <h2>Rental History</h2>
 
-      {/*Income/employment history*/}
+        {["current", "previous1", "previous2"].map((period) => {
+          const history = rental[period];
+
+          if (!history) return null;
+
+          return (
+            <div key={period}>
+              <h3>
+                {period === "current"
+                  ? "Current Residence"
+                  : period === "previous1"
+                    ? "Previous Residence 1"
+                    : "Previous Residence 2"}
+              </h3>
+              <p>Address: {showValue(history.address)}</p>
+              <p>City, State, ZIP: {showValue(history.cityStateZip)}</p>
+              <p>Duration: {showValue(history.duration)}</p>
+              <p>Manager Name: {showValue(history.managerName)}</p>
+              <p>Manager Phone: {showValue(history.managerPhone)}</p>
+            </div>
+          );
+        })}
+      </section>
+      {/* EMPLOYMENT HISTORY */}
       <section>
         <h2>Employment History</h2>
-        {application.employment.map((job, index) => {
-          return(
-          <div key={index}>
-            <p>Employer:{job.employer}</p>
-            <p>Position:{job.position}</p>
-            <p>Dates;{job.dates}</p>
-            <p>Income:{job.income}</p>
-            <p>Supervisor:{job.supervisor}</p>
-            <p>Address:-</p>
-            <p>Phone:{job.phone}</p>
-            <p>State:{job.state}</p>
-            <p>City:{job.city}</p>
-            <p>Street:{job.street}</p>
-            <p>Zip:{job.zip}</p>
-          </div>
+
+        {["current", "previous1", "previous2"].map((period) => {
+          const job = employment[period];
+
+          if (!job) return null;
+
+          return (
+            <div key={period}>
+              <h3>
+                {period === "current"
+                  ? "Current Employment"
+                  : period === "previous1"
+                    ? "Previous Employment 1"
+                    : "Previous Employment 2"}
+              </h3>
+              <p>Employer: {showValue(job.employer)}</p>
+              <p>Position: {showValue(job.position)}</p>
+              <p>Employment From: {showValue(job.employmentFrom)}</p>
+              <p>Employment To: {showValue(job.employmentTo)}</p>
+              <p>Monthly Income: {showValue(job.monthlyIncome)}</p>
+              <p>Supervisor: {showValue(job.supervisor)}</p>
+              <p>Supervisor Phone: {showValue(job.supervisorPhone)}</p>
+              <p>Employer Address: {showValue(job.employerAddress)}</p>
+            </div>
           );
         })}
       </section>
-
-      {/*Other Income*/}
+      {/* OTHER INCOME SOURCES */}
       <section>
-        <h2>Other Income sources</h2>
-        {application.otherIncome.map((income, index) => {
-          return(
-          <div key={index}>
-            <p>Type:{income.type}</p>
-            <p>Monthly Income:{income.monthlyIncome}</p>
-            <p>Provider Name:{income.providerName}</p>
-            <p>Street:{income.street}</p>
-            <p>City:{income.city}</p>
-            <p>State:{income.state}</p>
-            <p>Zip:{income.zip}</p>
-            <p>Phone:{income.phone}</p>
-          </div>
-          );
-        })}
-      </section>
+        <h2>Other Income Sources</h2>
 
-      {/*Emergency contact info */}
+        {otherIncome
+          .filter((income) =>
+            Object.values(income).some((value) => value.trim() !== ""),
+          )
+          .map((income, index) => (
+            <div key={index}>
+              <h3>Income Source {index + 1}</h3>
+              <p>Type: {showValue(income.type)}</p>
+              <p>Monthly Income: {showValue(income.monthlyIncome)}</p>
+              <p>Provider: {showValue(income.provider)}</p>
+              <p>Address: {showValue(income.address)}</p>
+              <p>Phone: {showValue(income.phone)}</p>
+            </div>
+          ))}
+      </section>
+      {/* EMERGENCY CONTACT */}
       <section>
-        <h2>Emergency Contact Information</h2>
-        <p>Name:{application.emergencyContact.name}</p>
-        <p>Phone:{application.emergencyContact.phone}</p>
-        <p>Relationship:{application.emergencyContact.relationship}</p>
-        <p>Street:{application.emergencyContact.street}</p>
-        <p>City:{application.emergencyContact.city}</p>
-        <p>State:{application.emergencyContact.state}</p>
-        <p>Zip:{application.emergencyContact.zip}</p>
+        <h2>Emergency Contact</h2>
+        <p>Name: {showValue(emergency.name)}</p>
+        <p>Phone: {showValue(emergency.phone)}</p>
+        <p>Relationship: {showValue(emergency.relationship)}</p>
+        <p>Address: {showValue(emergency.address)}</p>
       </section>
-
-      {/*Vehicles */}
+      {/* VEHICLES */}
       <section>
         <h2>Vehicles</h2>
-        {application.vehicles.map((vehicle, index) => {
-          return(
-          <div key={index}>
-            <p>Make&Model:{vehicle.makeModel}</p>
-            <p>Year:{vehicle.year}</p>
-            <p>Color:{vehicle.color}</p>
-            <p>Plate:{vehicle.plateNumber}</p>
-            <p>State:{vehicle.state}</p>
-          </div>
-          );
-        })}
-      </section>
 
-      {/*Other Info */}
+        {vehicles
+          .filter((vehicle) =>
+            Object.values(vehicle).some((value) => value.trim() !== ""),
+          )
+          .map((vehicle, index) => (
+            <div key={index}>
+              <h3>Vehicle {index + 1}</h3>
+              <p>Make and Model: {showValue(vehicle.makeModel)}</p>
+              <p>Year: {showValue(vehicle.year)}</p>
+              <p>Color: {showValue(vehicle.color)}</p>
+              <p>License Plate: {showValue(vehicle.plate)}</p>
+              <p>State: {showValue(vehicle.state)}</p>
+            </div>
+          ))}
+      </section>
+      {/* OTHER INFORMATION */}
       <section>
         <h2>Other Information</h2>
-        <p>Ever been evicted:{application.otherInfo.evicted}</p>
-        <p>Evicted when:{application.otherInfo.evictionWhen}</p>
-        <p>Evicted why:{application.otherInfo.evictionWhy}</p>
-        <p>Ever convicted for felony:{application.otherInfo.felony}</p>
-        <p>Felony when:{application.otherInfo.felonyWhen}</p>
-        <p>Felony why:{application.otherInfo.felonyWhy}</p>
-        <p>Ever file bankruptcy:{application.otherInfo.bankruptcy}</p>
-        <p>Bankruptcy When:{application.otherInfo.bankruptcyWhen}</p>
-        <p>Bankruptcy why:{application.otherInfo.bankruptcyWhy}</p>
-        <p>Currently Smoke:{application.otherInfo.smoker}</p>
-        <p>Have Pets:{application.otherInfo.pets}</p>
-        <p>Pet Type:{application.otherInfo.petType}</p>
-        <p>Pet Breed:{application.otherInfo.petBreed}</p>
-        <p>Pet weight:{application.otherInfo.petWeight}</p>
-        <p>How did you learn about us:{application.otherInfo.referralSource}</p>
-      </section>
-
-      {/*Agreement & consent */}
-      <section>
-        <h2>Agreement & Consent</h2>
+        <p>Previously Evicted: {showValue(otherInfo.evicted)}</p>
+        <p>Eviction Details: {showValue(otherInfo.evictionDetails)}</p>
+        <p>Criminal Conviction: {showValue(otherInfo.convicted)}</p>
+        <p>Conviction Details: {showValue(otherInfo.convictionDetails)}</p>
+        <p>Bankruptcy: {showValue(otherInfo.bankruptcy)}</p>
+        <p>Bankruptcy Details: {showValue(otherInfo.bankruptcyDetails)}</p>
+        <p>Do You Smoke?: {showValue(otherInfo.smoke)}</p>
+        <p>Pets: {showValue(otherInfo.pets)}</p>
+        <p>Pet Details: {showValue(otherInfo.petDetails)}</p>
         <p>
-          BackgroundCheck consent:
-          {application.agreement.backgroundCheckConsent ? "Yes" : "No"}
+          How Did You Hear About Us?:{" "}
+          {showValue(otherInfo.howDidYouHearAboutUs)}
         </p>
-        <p> Signature:{application.agreement.signature}</p>
-        <p>Date:{application.agreement.date}</p>
       </section>
-
-      {/*Co-signer*/}
+      {/* APPLICANT AGREEMENT */}
+      <section>
+        <h2>Applicant Agreement</h2>
+        <p>Applicant Signature: {showValue(agreement.applicantSignature)}</p>
+        <p>Signature Date: {showValue(agreement.applicantSignatureDate)}</p>
+      </section>
+      {/* CO-SIGNER */}
       <section>
         <h2>Co-Signer Information</h2>
-        <p>Cosigning for:{application.coSigner.cosigningFor}</p>
-        <p>Full Name:{application.coSigner.fullName}</p>
-        <p>Unit Applied For:{application.coSigner.unitAppliedFor}</p>
-        <p>Signature:{application.coSigner.signature}</p>
-        <p>Date:{application.coSigner.date}</p>
+        <p>Full Name: {showValue(coSigner.fullName)}</p>
+        <p>Unit Applied For: {showValue(coSigner.unitAppliedFor)}</p>
+        <p>Signature: {showValue(coSigner.signature)}</p>
+        <p>Signature Date: {showValue(coSigner.signatureDate)}</p>
       </section>
-
-      {/*Message */}
+      {/* ADDITIONAL INFORMATION */}
       <section>
-        <h2> Message from Applicant</h2>
-        <p className="application-message">{application.message}</p>
+        <h2>Additional Information</h2>
+        <p>Message: {showValue(application.message)}</p>
+        <p>Submitted At: {application.submittedAt}</p>
       </section>
-
-      {/*Status*/}
-      <section>
+      {/* APPLICATION STATUS */}
+      <section className="application-status">
         <h2>Application Status</h2>
         <p>
-          Status:<strong>{status}</strong>
+          Status: <strong>{application.status}</strong>
         </p>
-        <select
-          value={status}
-          onChange={(event) => setStatus(event.target.value)}
-        >
-          <option value="viewed">Viewed</option>
-          <option value="Pending">Pending</option>
-          <option value="Approved">Approved</option>
-          <option value="Rejected">Rejected</option>
-        </select>
       </section>
 
-      <Link to="/landlord-dashboard" className="back-button">Back to dashboard</Link>
+      {/* Get the logged-in user's details */}
+      <Link
+        to={
+          loggedInUser?.role === "TENANT"
+            ? "/tenant-dashboard"
+            : "/landlord-dashboard"
+        }
+        className="back-button"
+      >
+        Back to Dashboard
+      </Link>
     </main>
   );
 }

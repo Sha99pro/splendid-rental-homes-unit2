@@ -41,17 +41,11 @@ function App() {
           <Route path="/landlord-dashboard" element={<LandlordDashboard />} />
           <Route path="/add-property" element={<AddProperty />} />
           <Route path="/tenant-dashboard" element={<TenantDashboard />} />
-          <Route path="/application-form" element={<ApplicationForm />} />
-          <Route
-            path="/application-details/:id"
-            element={<ApplicationDetails />}
-          />
+          <Route path="/application-form/:id" element={<ApplicationForm />} />
+          <Route path="/application-details/:id" element={<ApplicationDetails />} />
           <Route path="/schedule-tour/:id" element={<ScheduleATour />} />
           <Route path="/tour-confirmation" element={<TourConfirmation />} />
-          <Route
-            path="/landlord-update-property-view/:id"
-            element={<LandlordUpdatePropertyView />}
-          />
+          <Route path="/landlord-update-property-view/:id" element={<LandlordUpdatePropertyView />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/How-it-works" element={<HowItWorks />} />
         </Routes>
