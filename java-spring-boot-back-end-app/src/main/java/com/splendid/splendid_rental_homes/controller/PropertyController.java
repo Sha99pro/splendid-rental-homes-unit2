@@ -4,8 +4,11 @@ import com.splendid.splendid_rental_homes.model.User;
 import com.splendid.splendid_rental_homes.repository.UserRepository;
 import com.splendid.splendid_rental_homes.model.Property;
 import com.splendid.splendid_rental_homes.repository.PropertyRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.security.Principal;
 import java.util.List;
 
 @CrossOrigin(origins = {"http://localhost:5173",  "http://localhost:5174"})
@@ -38,27 +41,47 @@ public class PropertyController {
     }
 
     @PostMapping
-    public PropertyResponseDTO addProperty(@RequestBody Property property) {
-        User landlord = userRepository.findById(property.getLandlord().getId()).orElse(null);
-        if (landlord == null) {
-            return null;
-        }
+    public PropertyResponseDTO addProperty(
+            @RequestBody Property property,
+            Principal principal) {
+
+        // Get the email of the currently logged-in landlord.
+        String email = principal.getName();
+
+        // Find that landlord in the database.
+        User landlord = userRepository.findByEmail(email);
+
+        // Connect the property to the logged-in landlord.
         property.setLandlord(landlord);
 
+        // Save the property in the database.
         Property savedProperty = propertyRepository.save(property);
-        return PropertyResponseDTO.fromProperty(savedProperty);
 
+        return PropertyResponseDTO.fromProperty(savedProperty);
     }
 
     @PutMapping("/{id}")
     public PropertyResponseDTO updateProperty(
             @PathVariable int id,
-            @RequestBody Property updatedProperty) {
+            @RequestBody Property updatedProperty,
+            Principal principal) {
 
-        Property existingProperty = propertyRepository.findById(id).orElse(null);
+        Property existingProperty = propertyRepository.findPropertyWithLandlord(id);
 
         if (existingProperty == null) {
             return null;
+        }
+
+        // Find the currently logged-in landlord.
+        String email = principal.getName();
+        User loggedInLandlord = userRepository.findByEmail(email);
+
+       // Check whether this property belongs to the logged-in landlord.
+        if (existingProperty.getLandlord().getId() != loggedInLandlord.getId()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You are not allowed to edit this property."
+            );
         }
 
         // Update basic property details
@@ -85,16 +108,10 @@ public class PropertyController {
         existingProperty.setDescription(updatedProperty.getDescription());
         existingProperty.setAvailable(updatedProperty.isAvailable());
 
-        // Keep the property connected to its landlord
-        User landlord = userRepository.findById(
-                updatedProperty.getLandlord().getId()
-        ).orElse(null);
-
-        if (landlord == null) {
-            return null;
-        }
-
-        existingProperty.setLandlord(landlord);
+        // Update property contact information
+        existingProperty.setContactName(updatedProperty.getContactName());
+        existingProperty.setContactEmail(updatedProperty.getContactEmail());
+        existingProperty.setContactPhone(updatedProperty.getContactPhone());
 
         Property updatedSavedProperty = propertyRepository.save(existingProperty);
 
@@ -102,8 +119,34 @@ public class PropertyController {
     }
 
 
+
     @DeleteMapping("/{id}")
-    public void deleteProperty(@PathVariable int id) {
+    public void deleteProperty(@PathVariable int id, Principal principal) {
+
+        // Find the property and its landlord.
+        Property property = propertyRepository.findPropertyWithLandlord(id);
+
+        if (property == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Property not found."
+            );
+        }
+
+        // Find the currently logged-in landlord.
+        String email = principal.getName();
+        User loggedInLandlord = userRepository.findByEmail(email);
+
+        // Check whether this landlord owns the property.
+        if (property.getLandlord().getId() != loggedInLandlord.getId()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You are not allowed to delete this property."
+            );
+        }
+
+        // Delete the property only if the landlord owns it.
         propertyRepository.deleteById(id);
     }
+
 }
