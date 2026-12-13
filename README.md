@@ -2,53 +2,47 @@
 
 ## 1. Project Overview
 
-Splendid Rental Homes is a full-stack rental property management application designed to make it easier for landlords to manage their rental properties and for tenants to find homes and submit rental applications.
+Splendid Rental Homes is a full-stack rental property management application designed to help landlords manage rental properties and tenants find homes and submit rental applications.
 
-Tenants can browse available rental properties, view property details and pictures, and submit rental applications. Landlords can view their properties, review rental applications, and approve or reject applications.
+Tenants can browse available properties, view property details and images, and submit rental applications. Landlords can manage their properties, upload property images, review applications, and approve or reject applications.
 
 The application uses React for the frontend, Java and Spring Boot for the backend, and MySQL to store application information.
-
-The main purpose of this project is to bring property management and rental applications together in one application.
 
 ## 2. Project Goals
 
 The main goals of this project are:
 
-- Allow landlords to manage their rental properties.
+- Allow landlords to add, view, update, and delete rental properties.
 - Store landlord and tenant information.
-- Allow tenants to browse available rental properties.
+- Allow tenants to browse and search rental properties.
 - Display property details and images.
-- Provide search and filter options for rental properties.
 - Allow tenants to submit rental applications.
-- Allow landlords to review submitted applications.
-- Allow landlords to approve or reject rental applications.
+- Prevent duplicate active applications for the same property.
+- Allow landlords to review and manage rental applications.
 - Allow tenants to view their application statuses.
 - Store application information in a MySQL database.
-- Create a responsive application that can be viewed on desktop, tablet, and mobile devices.
+- Create a responsive application for desktop, tablet, and mobile devices.
 
 ## 3. Main Features
 
-### 3.1 Landlord Profile
+### 3.1 User Registration and Login
 
-The application includes a User model to store landlord information.
+The application supports landlord and tenant accounts.
 
-Landlord information includes:
+Users can:
 
-- First name
-- Last name
-- Email address
-- Phone number
-- User role
+- Register an account.
+- Log in using their credentials.
+- Access the application based on their user role.
+- Retrieve information about the currently authenticated user.
 
-Each landlord can be associated with multiple rental properties through the database.
-
-The landlord profile information is stored in the database. Separate pages for viewing and updating profile information are planned for future development.
+The backend uses Spring Security and HTTP Basic authentication for protected requests.
 
 ### 3.2 Landlord Property Management
 
-Landlords need a way to manage their rental properties.
+Landlords can manage their rental property listings.
 
-The property management functionality includes:
+Features include:
 
 - Add new rental properties.
 - View existing properties.
@@ -56,7 +50,7 @@ The property management functionality includes:
 - Delete property listings.
 - View property availability.
 - Associate properties with the correct landlord.
-- View rental applications submitted for their properties.
+- Manage property images.
 
 Property information includes:
 
@@ -71,50 +65,42 @@ Property information includes:
 - Application fee
 - Lease term
 - Property description
-- Property images
 - Property availability
 
-The backend provides REST API endpoints for creating, viewing, updating, and deleting property records.
+### 3.3 Property Image Management
 
-The current Landlord Dashboard displays the landlord's properties and rental applications.
+Landlords can manage images for their properties.
 
-### 3.3 Tenant Profile
+Features include:
 
-The application includes a User model that also stores tenant information.
+- Upload property images.
+- View uploaded images.
+- Replace existing images.
+- Delete property images.
+- Associate multiple images with a property.
 
-Tenant information includes:
-
-- First name
-- Last name
-- Email address
-- Phone number
-- User role
-
-Tenant records are associated with rental applications so the application can identify which tenant submitted each application.
-
-Separate pages for tenants to view and update their personal profile information are planned for future development.
+Uploaded image information and image data are stored in the MySQL database using the `PropertyImage` entity.
 
 ### 3.4 Property Listings and Search
 
 Tenants can browse available rental properties through the Properties page.
 
-The property listing features include:
+Features include:
 
-- Display available rental properties.
-- View property addresses and basic information.
+- View available rental properties.
 - Display property images.
-- View monthly rent, bedrooms, and bathrooms.
+- View monthly rent and property information.
 - Filter properties by location.
-- Filter properties by rent range.
-- Filter properties by property type.
-- Filter properties by number of bedrooms and bathrooms.
-- Clear filters to view the listings again.
+- Filter by rent range.
+- Filter by property type.
+- Filter by bedrooms and bathrooms.
+- Clear filters.
 
 ### 3.5 Property Details
 
-Tenants can open an individual property to view more information.
+The Property Details page displays information about an individual rental property.
 
-The Property Details page displays information such as:
+Information includes:
 
 - Property address and location.
 - Monthly rent.
@@ -128,7 +114,9 @@ The Property Details page displays information such as:
 - Property description.
 - Property images.
 
-Tenants can also continue to the rental application form for the selected property.
+Tenants can continue to the rental application form from the property details page.
+
+Landlords can manage images for properties they own.
 
 ### 3.6 Rental Applications
 
@@ -137,17 +125,26 @@ Tenants can submit rental applications for properties they are interested in.
 The application form collects information such as:
 
 - Selected property.
-- Lease start date.
-- Lease length.
+- Personal information.
+- Lease start date and lease length.
 - Monthly income.
 - Current employer.
 - Current address.
+- Household and occupant information.
+- Rental history.
+- Income sources.
+- Vehicle information.
 - Additional application details.
 - Message to the landlord.
+- Signature and cosigner information.
 
-When an application is submitted, the React frontend sends the information to the Spring Boot backend. The backend saves the application in the MySQL database.
+The frontend sends application information to the Spring Boot backend. The backend saves the application in MySQL.
 
-New rental applications are assigned a Pending status.
+Additional application form information is stored in the `applicationDetails` JSON field.
+
+New applications receive a **Pending** status.
+
+The backend also prevents duplicate active applications from the same tenant for the same property.
 
 ### 3.7 Tenant Dashboard
 
@@ -155,40 +152,54 @@ The Tenant Dashboard allows tenants to view their submitted rental applications.
 
 It displays:
 
-- Property address.
-- Application submission date.
-- Application status.
 - Total number of applications.
 - Number of approved applications.
 - Number of pending applications.
+- Property information.
+- Application submission dates.
+- Application statuses.
 
-Tenants can check whether an application is Pending, Approved, or Rejected.
+Tenants can view application details and check whether an application is Pending, Approved, or Rejected.
 
 ### 3.8 Landlord Dashboard
 
-The Landlord Dashboard allows landlords to view their rental property and application information.
+The Landlord Dashboard helps landlords manage their properties and review rental applications in one place.
 
-It displays:
+It includes summary cards displaying:
 
-- Total number of properties.
-- Number of available rental properties.
-- Total number of rental applications.
-- Applicant information.
-- Property information.
-- Application statuses.
+- Total Properties.
+- Available Properties.
+- Total Applications.
 
-Landlords can review pending applications and choose to:
+The dashboard also includes two main sections.
 
-- Approve an application.
-- Reject an application.
+**My Properties**
 
-When a landlord updates an application status, the change is sent to the backend and saved in the MySQL database.
+Displays the landlord's property listings and provides actions to:
+
+- View property details.
+- Edit property information.
+- Delete a property.
+
+**Recent Applications**
+
+Displays rental applications submitted for the landlord's properties.
+
+Landlords can:
+
+- View tenant information.
+- View the associated property.
+- Review application statuses.
+- Approve applications.
+- Reject applications.
+
+When an application status is changed, the backend saves the updated status in MySQL.
 
 ### 3.9 Application Status
 
 Rental applications have three possible statuses:
 
-- **Pending:** The tenant has submitted an application, and the landlord has not made a decision yet.
+- **Pending:** The landlord has not made a decision.
 - **Approved:** The landlord has approved the application.
 - **Rejected:** The landlord has rejected the application.
 
@@ -198,88 +209,86 @@ The updated status is displayed on the tenant and landlord dashboards.
 
 ### Frontend
 
-- **React:** Used to build the pages and components of the application.
-- **JavaScript:** Used to add functionality and connect the frontend to the backend.
-- **HTML:** Used to organize the content on the web pages.
-- **CSS:** Used to style the application and create responsive layouts.
-- **Vite:** Used to run the React application during development.
-- **React Router:** Used to navigate between application pages.
-- **Fetch API:** Used to send requests and receive information from the backend.
+- **React:** Builds the application pages and components.
+- **JavaScript:** Adds functionality and connects the frontend to the backend.
+- **HTML:** Structures the page content.
+- **CSS:** Styles the application and creates responsive layouts.
+- **Vite:** Runs the React development server.
+- **React Router:** Handles navigation between pages.
+- **Fetch API:** Sends requests to the backend and receives responses.
 
 ### Backend
 
-- **Java 21:** Used as the programming language for the backend.
-- **Spring Boot:** Used to build the backend application and REST APIs.
-- **Spring Web:** Used to create REST controllers and handle HTTP requests.
-- **Spring Data JPA:** Used to communicate with the database.
-- **Hibernate:** Used to connect Java objects with database tables.
+- **Java 21:** Backend programming language.
+- **Spring Boot:** Builds the backend application.
+- **Spring Web:** Creates REST API controllers.
+- **Spring Data JPA:** Communicates with the database.
+- **Hibernate:** Maps Java entities to database tables.
+- **Spring Security:** Handles authentication and authorization.
 
 ### Database
 
-- **MySQL:** Used to store user information, properties, property images, and rental applications.
+- **MySQL:** Stores users, properties, property images, and rental applications.
 
 ### Development Tools
 
-- **IntelliJ IDEA:** Used for backend development.
-- **Visual Studio Code:** Used for frontend development.
-- **MySQL Workbench:** Used to create and manage the database and check stored information.
-- **Postman:** Used to test backend API endpoints.
-- **Git:** Used to track code changes.
-- **GitHub:** Used to store the project code and manage branches and pull requests.
+- IntelliJ IDEA
+- Visual Studio Code
+- MySQL Workbench
+- Postman
+- Git
+- GitHub
 
 ## 5. Application Architecture
 
 This project follows a full-stack Model-View-Controller (MVC) approach.
 
-The application has three main parts.
-
 ### Frontend – React
 
-The frontend is what users see and interact with.
-
-It is responsible for:
+The frontend is responsible for:
 
 - Displaying application pages.
 - Showing property listings and details.
 - Collecting rental application information.
 - Displaying landlord and tenant dashboards.
-- Sending requests to the backend using the Fetch API.
+- Sending requests to the backend.
 - Displaying information received from the backend.
 
 ### Backend – Spring Boot
 
-The backend handles application requests and communicates with the database.
+The backend handles application requests and communicates with MySQL.
 
 It includes:
 
-- **Controllers:** Receive and handle requests from the frontend.
-- **Models (Entities):** Represent the information stored in the database.
-- **Repositories:** Help retrieve, save, update, and delete database records.
-- **DTOs:** Help transfer information between the backend and frontend.
+- **Controllers:** Receive and handle HTTP requests.
+- **Models (Entities):** Represent database information.
+- **Repositories:** Retrieve, save, update, and delete database records.
+- **DTOs:** Transfer information between the backend and frontend.
+- **Security:** Handles authentication and access control.
 
 ### Database – MySQL
 
-MySQL stores the application's information so it can be retrieved and updated when needed.
+MySQL stores the application's information so it can be retrieved and updated.
 
 ### How the Application Works
 
 1. A tenant or landlord interacts with the React frontend.
 2. React sends a request to the Spring Boot backend.
 3. A backend controller receives the request.
-4. The backend uses repository classes to communicate with MySQL.
+4. The backend uses repositories to communicate with MySQL.
 5. MySQL stores or returns the requested information.
 6. The backend sends a response to the frontend.
-7. React displays the updated information.
+7. React displays the information or updated results.
 
 ## 6. Database Design
 
-The application uses MySQL with four main entities.
+The application uses four main entities.
 
 ### 6.1 User
 
-The User entity stores information about landlords and tenants.
+Stores information about landlords and tenants.
 
-It includes information such as:
+Fields include:
 
 - First name
 - Last name
@@ -288,13 +297,13 @@ It includes information such as:
 - Phone number
 - User role
 
-The user role identifies whether the user is a landlord or tenant.
+The user role identifies whether the account belongs to a landlord or tenant.
 
 ### 6.2 Property
 
-The Property entity stores rental property information.
+Stores rental property information.
 
-It includes:
+Fields include:
 
 - Property address
 - City
@@ -317,15 +326,22 @@ Each property is connected to a landlord.
 
 ### 6.3 PropertyImage
 
-The PropertyImage entity stores image information for rental properties.
+Stores image information for rental properties.
 
-Each property image is associated with a property. This allows a property to have multiple images.
+The entity includes:
+
+- Image ID
+- Associated property
+- Image name
+- Image data
+
+Image data is stored in the database as binary data. Each property can have multiple images.
 
 ### 6.4 RentalApplication
 
-The RentalApplication entity stores information about applications submitted by tenants.
+Stores information about rental applications submitted by tenants.
 
-It includes:
+Fields include:
 
 - Associated property
 - Applicant
@@ -339,7 +355,7 @@ It includes:
 - Application status
 - Submission date
 
-Each rental application is connected to a property and a tenant.
+Additional application form information is stored in a JSON field.
 
 ### Database Relationships
 
@@ -350,15 +366,25 @@ The main relationships are:
 - One property can receive multiple rental applications.
 - One tenant can submit multiple rental applications.
 
-These relationships help organize the information and connect landlords, tenants, properties, images, and applications.
+The dashboards retrieve and display information from these existing database entities. Separate dashboard tables are not needed in the database.
 
 ## 7. REST API Functionality
 
-The Spring Boot backend provides REST API endpoints to communicate with the React frontend.
+The Spring Boot backend provides REST API endpoints for communication with the React frontend.
 
-The frontend uses JavaScript `fetch()` requests to send and receive information.
+### 7.1 Authentication API
 
-### 7.1 Property API
+Base URL:
+
+`http://localhost:8080/auth`
+
+| HTTP Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/auth/register` | Register a new user |
+| POST | `/auth/login` | Log in |
+| GET | `/auth/current-user` | Retrieve the authenticated user's information |
+
+### 7.2 Property API
 
 Base URL:
 
@@ -372,7 +398,21 @@ Base URL:
 | PUT | `/properties/{id}` | Update property information |
 | DELETE | `/properties/{id}` | Delete a property |
 
-### 7.2 Rental Application API
+### 7.3 Property Image API
+
+Base URL:
+
+`http://localhost:8080/property-images`
+
+| HTTP Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/property-images` | Retrieve property images |
+| POST | `/property-images` | Upload a property image |
+| PUT | `/property-images/{id}` | Replace an existing image |
+| GET | `/property-images/{id}/file` | Retrieve image data |
+| DELETE | `/property-images/{id}` | Delete a property image |
+
+### 7.4 Rental Application API
 
 Base URL:
 
@@ -400,10 +440,11 @@ splendid-rental-homes-unit2/
 │   │   └── main/
 │   │       ├── java/
 │   │       │   └── com/splendid/splendid_rental_homes/
+│   │       │       ├── config/
 │   │       │       ├── controller/
+│   │       │       ├── dto/
 │   │       │       ├── model/
-│   │       │       ├── repository/
-│   │       │       └── ...
+│   │       │       └── repository/
 │   │       │
 │   │       └── resources/
 │   │           └── application.properties
@@ -426,11 +467,9 @@ splendid-rental-homes-unit2/
 
 ## 9. Installation and Setup
 
-Follow these steps to run the application on your computer.
-
 ### Prerequisites
 
-Make sure you have the following installed:
+Install the following tools:
 
 - Java Development Kit (JDK) 21
 - MySQL Server
@@ -441,8 +480,6 @@ Make sure you have the following installed:
 - Git
 
 ### Step 1: Clone the Repository
-
-Open a terminal and run:
 
 ```bash
 git clone https://github.com/Sha99pro/splendid-rental-homes-unit2.git
@@ -458,21 +495,19 @@ cd splendid-rental-homes-unit2
 
 1. Open MySQL Workbench.
 2. Connect to your local MySQL server.
-3. Create the database using this SQL command:
+3. Run:
 
 ```sql
 CREATE DATABASE splendid_rental_homes;
 ```
 
-4. Make sure the database has been created successfully.
-
-The Spring Boot application uses Hibernate with `ddl-auto=update` to create or update the database tables based on the entity classes when the backend starts.
+The Spring Boot application uses Hibernate to create or update database tables based on the entity classes.
 
 ### Step 3: Set Up the Backend
 
 1. Open IntelliJ IDEA.
 2. Open the `java-spring-boot-back-end-app` folder.
-3. Create a file named `.env` in the backend project root folder.
+3. Create a `.env` file in the backend project root.
 4. Add your MySQL connection information:
 
 ```properties
@@ -481,15 +516,15 @@ DB_USERNAME=your_mysql_username
 DB_PASSWORD=your_mysql_password
 ```
 
-5. Replace the example username and password with your own MySQL credentials.
+5. Replace the example values with your own MySQL credentials.
 6. Make sure MySQL Server is running.
-7. Run the `SplendidRentalHomesApplication.java` main class in IntelliJ IDEA.
+7. Run `SplendidRentalHomesApplication.java` in IntelliJ IDEA.
 
 The backend should start at:
 
 `http://localhost:8080`
 
-You can also start the backend from a Windows terminal:
+You can also run the backend from a Windows terminal:
 
 ```bash
 cd java-spring-boot-back-end-app
@@ -500,7 +535,7 @@ cd java-spring-boot-back-end-app
 
 1. Open Visual Studio Code.
 2. Open the `react-front-end-app` folder.
-3. Open the terminal in that folder.
+3. Open the terminal.
 4. Install the required packages:
 
 ```bash
@@ -525,34 +560,37 @@ Make sure all three are running:
 - Spring Boot backend at `http://localhost:8080`
 - React frontend at `http://localhost:5173`
 
-The React frontend communicates with the Spring Boot backend, and the backend communicates with MySQL.
+The React frontend communicates with Spring Boot, and Spring Boot communicates with MySQL.
 
-**Important:** The `.env` file contains private database credentials. Never upload your real database username or password to GitHub. Keep the `.env` file excluded from Git tracking.
+**Important:** The `.env` file contains private database credentials. Never upload real database usernames or passwords to GitHub. Keep the `.env` file excluded from Git tracking.
 
 ## 10. Testing
 
-I tested the application during development using Postman, MySQL Workbench, and the React frontend.
+The application was tested during development using Postman, MySQL Workbench, and the React frontend.
 
 ### Backend Testing
 
-Postman was used to test backend API endpoints, including:
+Postman was used to test:
 
-- Retrieving all properties.
-- Retrieving property details.
-- Creating and updating property records.
-- Deleting property records.
-- Retrieving rental applications.
+- User registration and login.
+- Retrieving properties.
+- Creating and updating properties.
+- Deleting properties.
+- Uploading and retrieving property images.
+- Replacing and deleting property images.
 - Submitting rental applications.
 - Retrieving applications for landlords and tenants.
-- Updating rental application statuses.
+- Updating application statuses.
+- Duplicate active application handling.
 
 ### Database Testing
 
 MySQL Workbench was used to:
 
+- Check user records.
 - Check property records.
-- Check landlord and tenant information.
-- Verify that rental applications were saved.
+- Verify property image records and stored image data.
+- Verify rental applications.
 - Verify application status changes.
 - Check relationships between database records.
 
@@ -562,44 +600,36 @@ The application was tested through the browser.
 
 Testing included:
 
+- Registering and logging in.
 - Viewing property listings.
-- Applying property filters.
-- Clearing property filters.
+- Applying and clearing property filters.
 - Opening individual property details.
 - Viewing property images.
+- Uploading, replacing, and deleting property images.
 - Submitting rental applications.
-- Checking that applications were saved in MySQL.
 - Viewing submitted applications on the Tenant Dashboard.
 - Viewing properties and applications on the Landlord Dashboard.
-- Testing the Approve and Reject buttons.
-- Checking that application status changes were saved in the database.
-- Checking responsive layouts on different screen sizes as pages were developed.
+- Testing the Approve and Reject actions.
+- Checking that changes were saved in MySQL.
+- Checking responsive layouts on different screen sizes.
 
-## 11. Project Planning and Design
+## 11. Project Planning and Database Design
 
-Project planning helped organize the features and database structure before and during development.
+Project planning helped organize the application features and database structure.
 
-The planning work included user stories, a Kanban board, wireframes, and an Entity Relationship Diagram.
-
-### Wireframes
-
-Miro was used to plan the layout and design of the application pages.
-
-[View Splendid Rental Homes Wireframes](https://miro.com/app/board/uXjVHyjqppU=/?share_link_id=165990357235)
+Planning and project management included user stories, a Kanban board, and an Entity Relationship Diagram.
 
 ### Entity Relationship Diagram (ERD)
 
 The database design was created using dbdiagram.io.
 
-The ERD shows the main database entities, their fields, and how they are connected.
-
 [View Splendid Rental Homes ERD](https://dbdiagram.io/d/Splendid-Rental-ERD-diagram-6b04d0754af980b2fb65da08)
 
 ## 12. Git and GitHub Workflow
 
-Git and GitHub were used to manage the project and track changes during development.
+Git and GitHub were used to manage the project and track development progress.
 
-The development process included:
+The workflow included:
 
 - Creating feature branches from the main branch.
 - Working on individual features in separate branches.
@@ -610,29 +640,26 @@ The development process included:
 - Merging completed features into the main branch.
 - Pulling the latest changes into the local main branch.
 
-This workflow helped organize the project and keep track of development progress.
+This workflow helped organize development and track completed features.
 
 ## 13. Current Limitations
 
-Some parts of the application still need additional development.
+Some areas can still be improved:
 
-- User registration and login are not yet fully connected to backend authentication.
-- Secure password handling and role-based authorization still need to be implemented.
-- Some frontend dashboard and application requests currently use test user IDs.
 - Separate landlord and tenant profile pages for viewing and updating personal information are not yet implemented.
+- Some dashboard and application requests may still use test user IDs and can be improved to consistently use authenticated user information.
 - Additional form validation and error handling can be added.
+- More testing can be performed with different landlord and tenant accounts.
 
 ## 14. Future Improvements
 
-Some features I would like to add in the future include:
+Possible future improvements include:
 
-- Secure user registration and login.
-- Role-based access for landlords and tenants.
 - Landlord and tenant profile pages.
 - Allow users to update their personal information.
-- Replace temporary test user IDs with authenticated user information.
+- Use authenticated user information throughout all dashboard features.
 - Add messaging between landlords and tenants.
-- Allow tenants to save their favorite properties.
+- Allow tenants to save favorite properties.
 - Add more advanced property search and filtering options.
 - Improve property image galleries.
 - Add more rental management features.
@@ -640,20 +667,23 @@ Some features I would like to add in the future include:
 
 ## 15. Learning Experience
 
-Working on Splendid Rental Homes helped me practice building a full-stack application using React, Java, Spring Boot, and MySQL.
+Working on Splendid Rental Homes provided practical experience building a full-stack application using React, Java, Spring Boot, and MySQL.
 
-During this project, I learned how to:
+During this project, I practiced how to:
 
 - Build frontend pages using React components.
-- Create backend REST APIs using Spring Boot.
+- Create REST APIs using Spring Boot.
 - Connect React to a backend using the Fetch API.
 - Store and retrieve information using MySQL.
 - Create relationships between database entities.
 - Use repositories to work with database records.
-- Use DTOs to transfer information between the frontend and backend.
+- Use DTOs to transfer information between the backend and frontend.
+- Implement authentication and role-based access.
+- Upload and manage property images.
+- Store additional application information as JSON.
 - Test API endpoints using Postman.
 - Check database records using MySQL Workbench.
-- Use Git and GitHub to manage project changes and pull requests.
+- Use Git and GitHub to manage code changes and pull requests.
 - Find and fix problems while connecting the frontend, backend, and database.
 
-This project gave me practical experience in developing and testing a full-stack application.
+This project helped me gain hands-on experience developing and testing a full-stack application.
