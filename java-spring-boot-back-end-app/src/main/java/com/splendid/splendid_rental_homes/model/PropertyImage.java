@@ -1,5 +1,5 @@
-package com.splendid.splendid_rental_homes.model;
 
+package com.splendid.splendid_rental_homes.model;
 
 import jakarta.persistence.*;
 
@@ -11,6 +11,15 @@ public class PropertyImage {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
+    // Store the original image file name.
+    private String imageName;
+
+    // Store the actual image file as binary data.
+    @Lob
+    @Column(columnDefinition = "LONGBLOB")
+    private byte[] imageData;
+
+    // Keep the URL for older images already saved in the database.
     private String imageUrl;
 
     @ManyToOne
@@ -20,8 +29,9 @@ public class PropertyImage {
     public PropertyImage() {
     }
 
-    public PropertyImage(String imageUrl, Property property) {
-        this.imageUrl = imageUrl;
+    public PropertyImage(String imageName, byte[] imageData, Property property) {
+        this.imageName = imageName;
+        this.imageData = imageData;
         this.property = property;
     }
 
@@ -33,13 +43,20 @@ public class PropertyImage {
         this.id = id;
     }
 
-    public String getImageUrl() {
-        return imageUrl;
+    public String getImageName() {
+        return imageName;
     }
 
+    public void setImageName(String imageName) {
+        this.imageName = imageName;
+    }
 
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
+    public byte[] getImageData() {
+        return imageData;
+    }
+
+    public void setImageData(byte[] imageData) {
+        this.imageData = imageData;
     }
 
     public Property getProperty() {
@@ -50,4 +67,11 @@ public class PropertyImage {
         this.property = property;
     }
 
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
 }

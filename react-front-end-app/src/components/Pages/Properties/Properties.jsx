@@ -48,7 +48,7 @@ export const properties = [
   },
   {
     id: 2,
-    title: "Family Home",
+    title: "Single Family Home",
     city: "Wentzville, MO",
     address: "124 Intrepid Ave Wentzville, MO 65536",
     rent: 1600,
@@ -87,7 +87,7 @@ export const properties = [
   },
   {
     id: 3,
-    title: "Family Home",
+    title: "Single Family Home",
     city: "O'fallon, MO",
     address: "159 Joseph St Ofallon, MO 63366",
     rent: 2000,
@@ -123,7 +123,7 @@ export const properties = [
   },
   {
     id: 4,
-    title: "Family Home",
+    title: "Single Family Home",
     city: "Wentzville, MO",
     address: "100 Dry Brook Rd Wentzville, MO 63356",
     rent: 1750,
@@ -159,7 +159,7 @@ export const properties = [
   },
   {
     id: 5,
-    title: "Family Home",
+    title: "Single Family Home",
     city: "Wentzville, MO",
     address: "1 Prairie Point Dr Wentzville, MO 63367",
     rent: 1900,
@@ -197,7 +197,7 @@ export const properties = [
   },
   {
     id: 6,
-    title: "Family Home",
+    title: "Single Family Home",
     city: "O'fallon, MO",
     address: "204 N Main St.  O'fallon, MO 63366",
     rent: 1950,
@@ -234,7 +234,7 @@ export const properties = [
   },
   {
     id: 7,
-    title: "Family Home",
+    title: "Single Family Home",
     city: "Saint Peters, MO",
     address: "100 Grenache Blanc Blvd Saint Peters, MO 63105",
     rent: 2000,
@@ -607,9 +607,24 @@ export default function Properties() {
             const images = await imageResponse.json();
 
             return {
-              ...property,
-              images: images.map((image) => image.imageUrl),
-            };
+  ...property,
+
+  // Get the correct image path for old and newly uploaded images.
+  images: images.map((image) => {
+    // New images are stored in MySQL.
+    if (image.imageName) {
+      return `http://localhost:8080/property-images/${image.id}/file`;
+    }
+
+    // Keep existing online image URLs working.
+    if (image.imageUrl?.startsWith("http")) {
+      return image.imageUrl;
+    }
+
+    // Load older images from the frontend public folder.
+    return `${import.meta.env.BASE_URL}${image.imageUrl?.replace(/^\/+/, "")}`;
+  }),
+};
           }),
         );
 
