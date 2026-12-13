@@ -5,12 +5,17 @@ import com.splendid.splendid_rental_homes.dto.UserResponseDTO;
 import com.splendid.splendid_rental_homes.model.User;
 import com.splendid.splendid_rental_homes.repository.UserRepository;
 import com.splendid.splendid_rental_homes.dto.UserLoginRequestDTO;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/auth")
@@ -19,13 +24,16 @@ public class AuthController {
     // Connects this controller to the users table.
     private final UserRepository userRepository;
 
+    private final AuthenticationManager authenticationManager;
+
     // This encoder securely hashes passwords.
     private final BCryptPasswordEncoder passwordEncoder =
             new BCryptPasswordEncoder();
 
     // Constructor: Spring automatically provides UserRepository.
-    public AuthController(UserRepository userRepository) {
+    public AuthController(UserRepository userRepository, AuthenticationManager authenticationManager) {
         this.userRepository = userRepository;
+        this.authenticationManager = authenticationManager;
     }
 
     // This API registers a new tenant.
@@ -51,8 +59,14 @@ public class AuthController {
                 request.getEmail(),
                 hashedPassword,
                 request.getPhone(),
-                "TENANT"
+                request.getRole()
         );
+
+        // Check whether the selected role is valid.
+        if (!"TENANT".equals(request.getRole()) &&
+                !"LANDLORD".equals(request.getRole())) {
+            return ResponseEntity.badRequest().build();
+        }
 
         // Save the new tenant in the database.
         User savedUser = userRepository.save(newUser);
@@ -64,35 +78,41 @@ public class AuthController {
     }
 
 
-    // This API allows an existing tenant to log in.
+    // This API allows an existing user to log in.
     @PostMapping("/login")
     public ResponseEntity<UserResponseDTO> loginUser(
             @RequestBody UserLoginRequestDTO request) {
 
-        // Find the user using their email address.
-        User user = userRepository.findByEmail(request.getEmail());
+        // Ask Spring Security to verify the email and password.
+        Authentication authentication =
+                authenticationManager.authenticate(
+                        new UsernamePasswordAuthenticationToken(
+                                request.getEmail(),
+                                request.getPassword()
+                        )
+                );
 
-        // Check whether the email exists.
-        if (user == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+        // Find the user details after successful authentication.
+        User user = userRepository.findByEmail(authentication.getName());
 
-        // Check whether the entered password matches the saved password.
-        boolean passwordMatches = passwordEncoder.matches(
-                request.getPassword(),
-                user.getPassword()
-        );
-
-        // Return an error if the password is incorrect.
-        if (passwordMatches == false) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
-        // Return the user's details if login is successful.
+        // Return the user's details without the password.
         UserResponseDTO response = UserResponseDTO.fromUser(user);
 
         return ResponseEntity.ok(response);
     }
 
+    // Returns details of the currently authenticated user.
+    @GetMapping("/current-user")
+    public ResponseEntity<UserResponseDTO> getCurrentUser(Principal principal) {
+
+        // Get the authenticated user's email.
+        String email = principal.getName();
+
+        // Find that user in the database.
+        User user = userRepository.findByEmail(email);
+
+        // Return the user details without the password.
+        return ResponseEntity.ok(UserResponseDTO.fromUser(user));
+    }
 }
 
