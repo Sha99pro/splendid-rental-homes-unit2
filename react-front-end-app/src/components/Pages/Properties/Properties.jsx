@@ -607,24 +607,24 @@ export default function Properties() {
             const images = await imageResponse.json();
 
             return {
-  ...property,
+              ...property,
 
-  // Get the correct image path for old and newly uploaded images.
-  images: images.map((image) => {
-    // New images are stored in MySQL.
-    if (image.imageName) {
-      return `http://localhost:8080/property-images/${image.id}/file`;
-    }
+              // Get the correct image path for old and newly uploaded images.
+              images: images.map((image) => {
+                // New images are stored in MySQL.
+                if (image.imageName) {
+                  return `http://localhost:8080/property-images/${image.id}/file`;
+                }
 
-    // Keep existing online image URLs working.
-    if (image.imageUrl?.startsWith("http")) {
-      return image.imageUrl;
-    }
+                // Keep existing online image URLs working.
+                if (image.imageUrl?.startsWith("http")) {
+                  return image.imageUrl;
+                }
 
-    // Load older images from the frontend public folder.
-    return `${import.meta.env.BASE_URL}${image.imageUrl?.replace(/^\/+/, "")}`;
-  }),
-};
+                // Load older images from the frontend public folder.
+                return `${import.meta.env.BASE_URL}${image.imageUrl?.replace(/^\/+/, "")}`;
+              }),
+            };
           }),
         );
 

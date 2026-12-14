@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./AddProperty.css";
 
@@ -28,8 +28,24 @@ export default function AddProperty() {
     available: true,
   });
 
-// Store the image files selected from the computer.
-const [selectedImages, setSelectedImages] = useState([]);
+  // Store the image files selected from the computer.
+  const [selectedImages, setSelectedImages] = useState([]);
+  // Store preview URLs for the selected images.
+  const [imagePreviews, setImagePreviews] = useState([]);
+
+  // Create image previews whenever selectedImages changes.
+  useEffect(() => {
+    const previewUrls = selectedImages.map((image) =>
+      URL.createObjectURL(image),
+    );
+
+    setImagePreviews(previewUrls);
+
+    // Clean up preview URLs when images change or the component closes.
+    return () => {
+      previewUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [selectedImages]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -89,7 +105,6 @@ const [selectedImages, setSelectedImages] = useState([]);
 
       // Upload selected image files after the property is created.
       for (const image of selectedImages) {
-
         // FormData sends the actual image file to Spring Boot.
         const imageFormData = new FormData();
 
@@ -105,12 +120,12 @@ const [selectedImages, setSelectedImages] = useState([]);
               Authorization: sessionStorage.getItem("authHeader"),
             },
             body: imageFormData,
-          }
+          },
         );
 
         if (!imageResponse.ok) {
           throw new Error(
-            "Property was saved, but one or more images could not be uploaded."
+            "Property was saved, but one or more images could not be uploaded.",
           );
         }
       }
@@ -344,18 +359,61 @@ const [selectedImages, setSelectedImages] = useState([]);
           placeholder="Enter contact phone"
         />
 
-        <label>Upload Property Images</label>
+        <div className="image-upload-section">
+          <label className="image-upload-label">Upload Property Images</label>
 
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          onChange={(event) => setSelectedImages(Array.from(event.target.files))}
-        />
+          <input
+            className="image-upload-input"
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(event) => {
+              const newImages = Array.from(event.target.files);
 
-        <p>
-          {selectedImages.length} image(s) selected.
-        </p>
+              setSelectedImages((previousImages) => [
+                ...previousImages,
+                ...newImages,
+              ]);
+
+              event.target.value = "";
+            }}
+          />
+
+          <p className="image-count">
+            {selectedImages.length} image(s) selected
+          </p>
+
+          <div className="image-preview-grid">
+            {selectedImages.map((image, index) => (
+              <div
+                className="image-preview-card"
+                key={`${image.name}-${index}`}
+              >
+                <img
+                  src={imagePreviews[index]}
+                  alt={image.name}
+                  className="image-preview"
+                />
+
+                <p>{image.name}</p>
+
+                <button
+                  type="button"
+                  className="remove-image-button"
+                  onClick={() =>
+                    setSelectedImages((previousImages) =>
+                      previousImages.filter(
+                        (_, imageIndex) => imageIndex !== index,
+                      ),
+                    )
+                  }
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
 
         <label>Availability</label>
         <select

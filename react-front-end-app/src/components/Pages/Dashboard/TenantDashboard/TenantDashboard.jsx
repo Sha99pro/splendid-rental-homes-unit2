@@ -7,7 +7,6 @@ export default function TenantDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  
   useEffect(() => {
     // Get the logged-in user's details from localStorage.
     const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
@@ -37,7 +36,6 @@ export default function TenantDashboard() {
         setLoading(false);
       });
   }, []);
-
 
   const approvedCount = applications.filter(
     (application) => application.status === "Approved",

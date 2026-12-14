@@ -1,4 +1,3 @@
-
 /* TENANT DASHBOARD */
 
 .tenant-dashboard {
@@ -60,10 +59,9 @@
   color: white;
 }
 
-.tenant-dashboard td{
+.tenant-dashboard td {
   text-align: center;
 }
-
 
 /* APPLICATION STATUS */
 
