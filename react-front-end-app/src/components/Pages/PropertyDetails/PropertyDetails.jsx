@@ -4,7 +4,7 @@ import "./PropertyDetails.css";
 
 export default function PropertyDetails() {
   // Get the logged-in user's details.
-  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+  const loggedInUser = JSON.parse(sessionStorage.getItem("loggedInUser"));
 
   // Check whether the logged-in user is a landlord.
   const isLandlord = loggedInUser?.role === "LANDLORD";

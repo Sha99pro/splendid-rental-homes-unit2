@@ -40,7 +40,17 @@ export default function Navbar() {
             </div>
           )}
         </div>
-        <button className="logout-button" onClick={() => navigate("/")}>
+        <button
+          className="logout-button"
+          onClick={() => {
+            // Clear the logged-in user's details and authentication.
+            sessionStorage.removeItem("loggedInUser");
+            sessionStorage.removeItem("authHeader");
+
+            // Return to the homepage.
+            navigate("/");
+          }}
+        >
           Logout ⏻
         </button>
       </div>

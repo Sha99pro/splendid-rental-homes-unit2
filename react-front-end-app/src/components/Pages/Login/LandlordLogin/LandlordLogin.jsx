@@ -52,8 +52,8 @@ export default function LandlordLogin() {
         return;
       }
 
-      // Save the logged-in user's details in localStorage.
-      localStorage.setItem("loggedInUser", JSON.stringify(user));
+      // Save the logged-in user's details in sessionStorage.
+      sessionStorage.setItem("loggedInUser", JSON.stringify(user));
 
       // Store the email and password as a Basic Auth header for protected API requests.
       // sessionStorage keeps it only for the current browser tab session.

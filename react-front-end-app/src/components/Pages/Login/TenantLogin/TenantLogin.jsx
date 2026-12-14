@@ -52,8 +52,8 @@ export default function TenantLogin() {
         return;
       }
 
-      // Save the logged-in user's details in localStorage.
-      localStorage.setItem("loggedInUser", JSON.stringify(user));
+      // Save the logged-in user's details in sessionStorage.
+      sessionStorage.setItem("loggedInUser", JSON.stringify(user));
 
       // Navigate to the tenant dashboard.
       navigate("/tenant-dashboard");
