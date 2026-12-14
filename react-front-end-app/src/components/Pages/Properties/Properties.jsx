@@ -652,7 +652,20 @@ export default function Properties() {
       matchesRent = property.rent > 2000;
     }
 
-    const matchesLocation = location === "All" || property.city === location;
+    // Check whether the selected location matches the property's city.
+    let matchesLocation = true;
+
+    // If the user selected a specific city, compare the city names.
+    if (location !== "All") {
+      // Convert both city names to lowercase to avoid case differences.
+      const propertyCity = property.city.toLowerCase();
+      const selectedCity = location.toLowerCase();
+
+      // Check whether both city names match.
+      matchesLocation =
+        propertyCity.replace(", mo", "").trim() ===
+        selectedCity.replace(", mo", "").trim();
+    }
     const matchesHomeType =
       homeType === "All" || property.propertyType === homeType;
     const matchesBedrooms =
@@ -684,9 +697,9 @@ export default function Properties() {
           onChange={(event) => setLocation(event.target.value)}
         >
           <option value="All">All Locations</option>
-          <option value="Lake St. Louis">Lake Saint Louis, MO</option>
+          <option value="Lake Saint Louis, MO">Lake Saint Louis, MO</option>
           <option value="Wentzville, MO">Wentzville, MO</option>
-          <option value="O'Fallon">O'Fallon, MO</option>
+          <option value="O'Fallon, MO">O'Fallon, MO</option>
           <option value="Saint Peters, MO">Saint Peters, MO</option>
         </select>
 
