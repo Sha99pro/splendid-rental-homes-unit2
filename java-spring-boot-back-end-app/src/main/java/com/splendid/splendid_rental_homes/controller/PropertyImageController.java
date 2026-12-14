@@ -1,4 +1,3 @@
-
 package com.splendid.splendid_rental_homes.controller;
 
 import com.splendid.splendid_rental_homes.dto.PropertyImageResponseDTO;
@@ -21,6 +20,15 @@ import java.io.IOException;
 import java.security.Principal;
 import java.util.List;
 
+/**
+ * REST API controller managing rental property photo galleries and binary image assets
+ * for Splendid Rental Homes.
+ *
+ * <p>Business rules: Listing photos are publicly viewable to help prospective tenants
+ * evaluate homes, while creating, replacing, or deleting property images is restricted to
+ * authenticated {@code LANDLORD} accounts that own the associated listing(s). Allows
+ * cross-origin requests from local frontend development ports 5173 and 5174.</p>
+ */
 @CrossOrigin(origins = {"http://localhost:5173", "http://localhost:5174"})
 @RestController
 @RequestMapping("/property-images")
@@ -39,10 +47,18 @@ public class PropertyImageController {
         this.userRepository = userRepository;
     }
 
-    // Find the currently logged-in landlord.
+    /**
+     * Resolves the authenticated caller and verifies they hold the {@code LANDLORD} role.
+     *
+     * @param principal authenticated user principal
+     * @return verified landlord user entity
+     * @throws ResponseStatusException with {@link HttpStatus#FORBIDDEN} if the user does not
+     *                                 exist or is not a landlord (e.g., a {@code TENANT})
+     */
     private User getLoggedInLandlord(Principal principal) {
         User landlord = userRepository.findByEmail(principal.getName());
 
+        // Block tenants or unrecognized accounts from modifying listing media.
         if (landlord == null || !"LANDLORD".equalsIgnoreCase(landlord.getRole())) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -53,7 +69,14 @@ public class PropertyImageController {
         return landlord;
     }
 
-    // Check whether the landlord owns the property.
+    /**
+     * Verifies that the acting landlord owns the rental property associated with a photo.
+     *
+     * @param property target property listing
+     * @param landlord authenticated landlord performing the action
+     * @throws ResponseStatusException with {@link HttpStatus#FORBIDDEN} if another landlord
+     *                                 owns the property
+     */
     private void checkPropertyOwnership(Property property, User landlord) {
         if (property.getLandlord().getId() != landlord.getId()) {
             throw new ResponseStatusException(
@@ -63,7 +86,18 @@ public class PropertyImageController {
         }
     }
 
-    // Upload a new image file.
+    /**
+     * Uploads and attaches a new image file to a landlord-owned property listing.
+     *
+     * @param propertyId identifier of the listing receiving the new photo
+     * @param image      multipart image file uploaded by the landlord
+     * @param principal  authenticated landlord principal
+     * @return DTO metadata for the newly stored property image
+     * @throws ResponseStatusException with {@link HttpStatus#FORBIDDEN} for non-landlords or
+     *                                 non-owners, {@link HttpStatus#NOT_FOUND} if the property
+     *                                 does not exist, or {@link HttpStatus#BAD_REQUEST} if the
+     *                                 file is empty or unreadable
+     */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public PropertyImageResponseDTO addPropertyImage(
             @RequestParam int propertyId,
@@ -72,6 +106,7 @@ public class PropertyImageController {
 
         User landlord = getLoggedInLandlord(principal);
 
+        // Load the listing with its landlord so ownership can be enforced before upload.
         Property property = propertyRepository.findPropertyWithLandlord(propertyId);
 
         if (property == null) {
@@ -82,6 +117,7 @@ public class PropertyImageController {
 
         checkPropertyOwnership(property, landlord);
 
+        // Reject blank/empty uploads so listings do not receive broken image entries.
         if (image.isEmpty()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Please select an image."
@@ -89,6 +125,7 @@ public class PropertyImageController {
         }
 
         try {
+            // Store the uploaded binary payload alongside the original filename and property link.
             PropertyImage propertyImage = new PropertyImage(
                     image.getOriginalFilename(),
                     image.getBytes(),
@@ -106,7 +143,11 @@ public class PropertyImageController {
         }
     }
 
-    // Anyone can view all property images.
+    /**
+     * Lists metadata for all property images across the rental catalog.
+     *
+     * @return list of image DTOs for all properties
+     */
     @GetMapping
     public List<PropertyImageResponseDTO> getAllPropertyImages() {
         return propertyImageRepository.findAll().stream()
@@ -114,7 +155,12 @@ public class PropertyImageController {
                 .toList();
     }
 
-    // Anyone can view images for one property.
+    /**
+     * Lists image metadata associated with a specific rental property.
+     *
+     * @param propertyId identifier of the property whose gallery is requested
+     * @return list of image DTOs belonging to the given property
+     */
     @GetMapping("/property/{propertyId}")
     public List<PropertyImageResponseDTO> getPropertyImages(
             @PathVariable int propertyId) {
@@ -124,7 +170,16 @@ public class PropertyImageController {
                 .toList();
     }
 
-    // Display the actual image file stored in the database.
+    /**
+     * Streams the raw binary image bytes for rendering in browsers or frontend galleries.
+     *
+     * <p>Infers the HTTP media type from the stored filename, falling back to
+     * {@link MediaType#APPLICATION_OCTET_STREAM} when the extension is unrecognized.</p>
+     *
+     * @param id unique identifier of the property image
+     * @return HTTP 200 OK response containing raw image bytes and inferred content type
+     * @throws ResponseStatusException with {@link HttpStatus#NOT_FOUND} if no image matches {@code id}
+     */
     @GetMapping("/{id}/file")
     public ResponseEntity<byte[]> getPropertyImageFile(@PathVariable int id) {
 
@@ -142,7 +197,13 @@ public class PropertyImageController {
                 .body(propertyImage.getImageData());
     }
 
-    // Anyone can view one image's details.
+    /**
+     * Retrieves metadata details for a single property image by identifier.
+     *
+     * @param id unique identifier of the property image
+     * @return image metadata DTO
+     * @throws ResponseStatusException with {@link HttpStatus#NOT_FOUND} if no image matches {@code id}
+     */
     @GetMapping("/{id}")
     public PropertyImageResponseDTO getPropertyImageById(@PathVariable int id) {
 
@@ -154,7 +215,23 @@ public class PropertyImageController {
         return PropertyImageResponseDTO.fromPropertyImage(propertyImage);
     }
 
-    // Update an existing image with a new file.
+    /**
+     * Replaces an existing property image with a newly uploaded file and optionally
+     * reassigns the image to another property owned by the same landlord.
+     *
+     * <p>Business rule: Ownership is checked on both the image's current property and the
+     * target {@code propertyId} listing so a landlord cannot move or overwrite photos on
+     * properties they do not own.</p>
+     *
+     * @param id         identifier of the existing image to replace
+     * @param propertyId identifier of the property listing to associate with the updated image
+     * @param image      replacement multipart image file
+     * @param principal  authenticated landlord principal
+     * @return DTO metadata for the updated image
+     * @throws ResponseStatusException with {@link HttpStatus#FORBIDDEN}, {@link HttpStatus#NOT_FOUND},
+     *                                 or {@link HttpStatus#BAD_REQUEST} when authorization,
+     *                                 existence, or file checks fail
+     */
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public PropertyImageResponseDTO updatePropertyImage(
             @PathVariable int id,
@@ -169,14 +246,14 @@ public class PropertyImageController {
                         HttpStatus.NOT_FOUND, "Property image not found."
                 ));
 
-        // Check ownership of the image's current property.
+        // Ensure the landlord owns the listing currently linked to this image.
         Property existingProperty = propertyRepository.findPropertyWithLandlord(
                 existingImage.getProperty().getId()
         );
 
         checkPropertyOwnership(existingProperty, landlord);
 
-        // Check ownership of the new property.
+        // Ensure the target listing exists and is also owned by this landlord.
         Property newProperty = propertyRepository.findPropertyWithLandlord(propertyId);
 
         if (newProperty == null) {
@@ -198,7 +275,7 @@ public class PropertyImageController {
             existingImage.setImageName(image.getOriginalFilename());
             existingImage.setImageData(image.getBytes());
 
-            // Clear the old URL because this image is now a file.
+            // Clear any legacy external URL because this record now stores uploaded file bytes.
             existingImage.setImageUrl(null);
 
             PropertyImage updatedImage = propertyImageRepository.save(existingImage);
@@ -212,7 +289,16 @@ public class PropertyImageController {
         }
     }
 
-    // Only the owning landlord can delete an image.
+    /**
+     * Permanently deletes a property image when requested by the landlord who owns the
+     * associated property listing.
+     *
+     * @param id        identifier of the property image to remove
+     * @param principal authenticated landlord principal
+     * @throws ResponseStatusException with {@link HttpStatus#FORBIDDEN} if the caller is not a
+     *                                 landlord or does not own the listing, or
+     *                                 {@link HttpStatus#NOT_FOUND} if the image does not exist
+     */
     @DeleteMapping("/{id}")
     public void deletePropertyImage(@PathVariable int id, Principal principal) {
 
@@ -223,6 +309,7 @@ public class PropertyImageController {
                         HttpStatus.NOT_FOUND, "Property image not found."
                 ));
 
+        // Verify ownership of the listing before removing its photo.
         Property property = propertyRepository.findPropertyWithLandlord(
                 propertyImage.getProperty().getId()
         );
