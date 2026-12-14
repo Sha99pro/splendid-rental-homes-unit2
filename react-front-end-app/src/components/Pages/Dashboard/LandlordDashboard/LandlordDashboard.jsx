@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import "./LandlordDashboard.css";
 
 export default function LandlordDashboard() {
-  // Get the logged-in landlord's details from localStorage.
-  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+  // Get the logged-in landlord's details from sessionStorage.
+  const loggedInUser = JSON.parse(sessionStorage.getItem("loggedInUser"));
 
   const [applications, setApplications] = useState([]);
   const [successMessage, setSuccessMessage] = useState("");

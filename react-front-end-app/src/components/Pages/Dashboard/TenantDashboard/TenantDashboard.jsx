@@ -8,8 +8,8 @@ export default function TenantDashboard() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    // Get the logged-in user's details from localStorage.
-    const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+    // Get the logged-in user's details from sessionStorage.
+    const loggedInUser = JSON.parse(sessionStorage.getItem("loggedInUser"));
 
     // Check whether a tenant is logged in.
     if (!loggedInUser || loggedInUser.role !== "TENANT") {

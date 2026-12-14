@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import "./ApplicationDetails.css";
 
 export default function ApplicationDetails() {
-  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+  const loggedInUser = JSON.parse(sessionStorage.getItem("loggedInUser"));
   const { id } = useParams();
 
   const [application, setApplication] = useState(null);
