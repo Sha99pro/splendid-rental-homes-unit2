@@ -60,10 +60,10 @@ export const applications = [
         income: "$100,000",
         supervisor: "Gabby",
         phone: "235-569-8965",
-        state:"Texas",
-        city:"McKelley",
-        street:"123 Main street",
-        zip:63750
+        state: "Texas",
+        city: "McKelley",
+        street: "123 Main street",
+        zip: 63750,
       },
     ],
 
@@ -209,10 +209,10 @@ export const applications = [
         income: "$82,000",
         supervisor: "Karen Williams",
         phone: "573-321-6789",
-        state:"Illinois",
-        city:"Chicago",
-        street:"456 Lincoln street.",
-        zip:45678
+        state: "Illinois",
+        city: "Chicago",
+        street: "456 Lincoln street.",
+        zip: 45678,
       },
     ],
 

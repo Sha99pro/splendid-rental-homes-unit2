@@ -12,7 +12,9 @@ export default function ScheduleATour() {
   const [selectedSlots, setSelectedSlots] = useState(0);
   const [scheduled] = useState(false);
   const navigate = useNavigate();
-  {/*conditonal rendering if property exists*/}
+  {
+    /*conditonal rendering if property exists*/
+  }
   if (!property) {
     return (
       <main>
@@ -21,10 +23,14 @@ export default function ScheduleATour() {
       </main>
     );
   }
-  {/*handling browser default refreshing*/}
+  {
+    /*handling browser default refreshing*/
+  }
   function handleScheduled(event) {
     event.preventDefault();
-    {/*conditional rendering for count of time slots selection*/}
+    {
+      /*conditional rendering for count of time slots selection*/
+    }
     if (selectedSlots < 3) {
       setShowModal(true);
       return;
@@ -60,7 +66,9 @@ export default function ScheduleATour() {
               <input
                 type="checkbox"
                 onChange={(event) => {
-                    {/*condition for timeslots count check*/}
+                  {
+                    /*condition for timeslots count check*/
+                  }
                   if (event.target.checked) {
                     setSelectedSlots(selectedSlots + 1);
                   } else {
@@ -74,7 +82,9 @@ export default function ScheduleATour() {
               <input
                 type="checkbox"
                 onChange={(event) => {
-                    {/*condition for timeslots count check*/}
+                  {
+                    /*condition for timeslots count check*/
+                  }
                   if (event.target.checked) {
                     setSelectedSlots(selectedSlots + 1);
                   } else {
@@ -88,7 +98,9 @@ export default function ScheduleATour() {
               <input
                 type="checkbox"
                 onChange={(event) => {
-                    {/*condition for timeslots count check*/}
+                  {
+                    /*condition for timeslots count check*/
+                  }
                   if (event.target.checked) {
                     setSelectedSlots(selectedSlots + 1);
                   } else {
@@ -102,7 +114,9 @@ export default function ScheduleATour() {
               <input
                 type="checkbox"
                 onChange={(event) => {
-                    {/*condition for timeslots count check*/}
+                  {
+                    /*condition for timeslots count check*/
+                  }
                   if (event.target.checked) {
                     setSelectedSlots(selectedSlots + 1);
                   } else {
@@ -117,11 +131,13 @@ export default function ScheduleATour() {
         <br></br>
 
         <p>Selected slots: {selectedSlots}</p>
-         {/* show an error message when fewer than 3 time slots are selected*/}
+        {/* show an error message when fewer than 3 time slots are selected*/}
         {showModal && (
           <div className="modal">
             <div className="modal-content">
-              <h3 style={{color: "red"}}>Please select at least 3 time slots.</h3>
+              <h3 style={{ color: "red" }}>
+                Please select at least 3 time slots.
+              </h3>
             </div>
           </div>
         )}

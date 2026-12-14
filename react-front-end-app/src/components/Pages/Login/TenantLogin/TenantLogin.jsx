@@ -24,12 +24,12 @@ export default function TenantLogin() {
       const response = await fetch("http://localhost:8080/auth/login", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           email: email,
-          password: password
-        })
+          password: password,
+        }),
       });
 
       // Check whether the email or password is incorrect.
@@ -57,7 +57,6 @@ export default function TenantLogin() {
 
       // Navigate to the tenant dashboard.
       navigate("/tenant-dashboard");
-
     } catch (error) {
       setMessage("Unable to connect to the server. Please try again.");
     }

@@ -19,20 +19,20 @@ export default function PropertyDetails() {
   const [newImage, setNewImage] = useState(null);
 
   // Get the correct image address for old and newly uploaded images.
-function getImageUrl(image) {
-  // New images are loaded from the Spring Boot backend.
-  if (image.imageName) {
-    return `http://localhost:8080/property-images/${image.id}/file`;
-  }
+  function getImageUrl(image) {
+    // New images are loaded from the Spring Boot backend.
+    if (image.imageName) {
+      return `http://localhost:8080/property-images/${image.id}/file`;
+    }
 
-  // Keep existing online image URLs working.
-  if (image.imageUrl?.startsWith("http")) {
-    return image.imageUrl;
-  }
+    // Keep existing online image URLs working.
+    if (image.imageUrl?.startsWith("http")) {
+      return image.imageUrl;
+    }
 
-  // Load older images saved in the frontend public folder.
-  return `${import.meta.env.BASE_URL}${image.imageUrl?.replace(/^\/+/, "")}`;
-}
+    // Load older images saved in the frontend public folder.
+    return `${import.meta.env.BASE_URL}${image.imageUrl?.replace(/^\/+/, "")}`;
+  }
 
   /* DELETING IMAGE */
   async function handleDeleteImage(imageId) {
@@ -65,78 +65,78 @@ function getImageUrl(image) {
 
   /* ADDING IMAGE */
   // Add a new image to the property.
-async function handleAddImage() {
-  if (!newImage) return;
+  async function handleAddImage() {
+    if (!newImage) return;
 
-  try {
-    const imageFormData = new FormData();
-    imageFormData.append("propertyId", property.id);
-    imageFormData.append("image", newImage);
+    try {
+      const imageFormData = new FormData();
+      imageFormData.append("propertyId", property.id);
+      imageFormData.append("image", newImage);
 
-    const response = await fetch("http://localhost:8080/property-images", {
-      method: "POST",
-      headers: {
-        Authorization: sessionStorage.getItem("authHeader"),
-      },
-      body: imageFormData,
-    });
-
-    if (!response.ok) {
-      throw new Error("Unable to add image.");
-    }
-
-    const savedImage = await response.json();
-
-    setProperty({
-      ...property,
-      images: [...property.images, savedImage],
-    });
-
-    setNewImage(null);
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-// Replace an existing image with a new image file.
-async function handleUpdateImage(imageId) {
-  if (!selectedImage) return;
-
-  try {
-    const imageFormData = new FormData();
-    imageFormData.append("propertyId", property.id);
-    imageFormData.append("image", selectedImage);
-
-    const response = await fetch(
-      `http://localhost:8080/property-images/${imageId}`,
-      {
-        method: "PUT",
+      const response = await fetch("http://localhost:8080/property-images", {
+        method: "POST",
         headers: {
           Authorization: sessionStorage.getItem("authHeader"),
         },
         body: imageFormData,
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to add image.");
       }
-    );
 
-    if (!response.ok) {
-      throw new Error("Unable to update image.");
+      const savedImage = await response.json();
+
+      setProperty({
+        ...property,
+        images: [...property.images, savedImage],
+      });
+
+      setNewImage(null);
+    } catch (error) {
+      console.error(error);
     }
-
-    const updatedImage = await response.json();
-
-    setProperty({
-      ...property,
-      images: property.images.map((image) =>
-        image.id === imageId ? updatedImage : image
-      ),
-    });
-
-    setEditingImageId(null);
-    setSelectedImage(null);
-  } catch (error) {
-    console.error(error);
   }
-}
+
+  // Replace an existing image with a new image file.
+  async function handleUpdateImage(imageId) {
+    if (!selectedImage) return;
+
+    try {
+      const imageFormData = new FormData();
+      imageFormData.append("propertyId", property.id);
+      imageFormData.append("image", selectedImage);
+
+      const response = await fetch(
+        `http://localhost:8080/property-images/${imageId}`,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: sessionStorage.getItem("authHeader"),
+          },
+          body: imageFormData,
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to update image.");
+      }
+
+      const updatedImage = await response.json();
+
+      setProperty({
+        ...property,
+        images: property.images.map((image) =>
+          image.id === imageId ? updatedImage : image,
+        ),
+      });
+
+      setEditingImageId(null);
+      setSelectedImage(null);
+    } catch (error) {
+      console.error(error);
+    }
+  }
 
   useEffect(() => {
     fetch(`http://localhost:8080/properties/${id}`)
@@ -241,17 +241,17 @@ async function handleUpdateImage(imageId) {
         <h2>Property Pictures</h2>
 
         {isLandlord && (
-        <div>
-          <input
-  type="file"
-  accept="image/*"
-  onChange={(event) => setNewImage(event.target.files[0])}
-/>
+          <div>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(event) => setNewImage(event.target.files[0])}
+            />
 
-<button onClick={handleAddImage} disabled={!newImage}>
-  Add Image
-</button>
-        </div>
+            <button onClick={handleAddImage} disabled={!newImage}>
+              Add Image
+            </button>
+          </div>
         )}
 
         <div className="gallery-grid">
@@ -273,17 +273,19 @@ async function handleUpdateImage(imageId) {
                   {editingImageId === image.id && (
                     <div>
                       <input
-  type="file"
-  accept="image/*"
-  onChange={(event) => setSelectedImage(event.target.files[0])}
-/>
+                        type="file"
+                        accept="image/*"
+                        onChange={(event) =>
+                          setSelectedImage(event.target.files[0])
+                        }
+                      />
 
-<button
-  onClick={() => handleUpdateImage(image.id)}
-  disabled={!selectedImage}
->
-  Save Image
-</button>
+                      <button
+                        onClick={() => handleUpdateImage(image.id)}
+                        disabled={!selectedImage}
+                      >
+                        Save Image
+                      </button>
 
                       <button onClick={() => setEditingImageId(null)}>
                         Cancel

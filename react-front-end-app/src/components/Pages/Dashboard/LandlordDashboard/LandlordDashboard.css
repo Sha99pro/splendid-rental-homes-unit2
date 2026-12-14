@@ -72,7 +72,7 @@
   color: white;
 }
 
-.landlord-dashboard td{
+.landlord-dashboard td {
   text-align: center;
 }
 
@@ -152,74 +152,74 @@
 }
 
 /* APPROVE AND REJECT BUTTONS */
-.application-actions button{
- padding: 7px 12px;
- border: none;
- border-radius: 5px;
- font-size: 13px;
- font-weight: 600;
- cursor: pointer;
- margin: 3px;
+.application-actions button {
+  padding: 7px 12px;
+  border: none;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 3px;
 }
 
-.application-actions button:first-child{
+.application-actions button:first-child {
   background-color: #21867a;
-  color:white;
+  color: white;
 }
 
-.application-actions button:first-child:hover{
+.application-actions button:first-child:hover {
   background-color: #176b62;
 }
 
-.application-actions button:last-child{
+.application-actions button:last-child {
   background-color: #dc3545;
-  color:white;
+  color: white;
 }
 
-.application-actions button:last-child:hover{
+.application-actions button:last-child:hover {
   background-color: #b02a37;
 }
 
 /* TABLET RESPONSIVENESS */
-@media (max-width: 768px){
-  .landlord-dashboard{
-    padding: 15px;;
+@media (max-width: 768px) {
+  .landlord-dashboard {
+    padding: 15px;
   }
 
-  .summary-cards{
-    flex-wrap:wrap;
+  .summary-cards {
+    flex-wrap: wrap;
   }
 
-  .summary-card{
+  .summary-card {
     min-width: 200px;
   }
 }
 
 /* MOBILE RESPONSIVENESS */
 
-@media (max-width: 600px){
-  .landlord-dashboard{
+@media (max-width: 600px) {
+  .landlord-dashboard {
     padding: 10px;
     margin: 10px auto;
   }
 
-  .dashboard-header{
-    flex-direction:column;
-    align-items:flex-start;
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
     gap: 15px;
   }
 
-  .summary-cards{
-     flex-direction:column;
-     gap: 12px;
+  .summary-cards {
+    flex-direction: column;
+    gap: 12px;
   }
 
-  .summary-card{
-     width:100%;
-     box-sizing:border-box;
+  .summary-card {
+    width: 100%;
+    box-sizing: border-box;
   }
 
-  .landlord-dashboard table{
+  .landlord-dashboard table {
     display: block;
     width: 100%;
     overflow-x: auto;
@@ -227,17 +227,17 @@
   }
 
   .landlord-dashboard th,
-  .landlord-dashboard td{
+  .landlord-dashboard td {
     padding: 10px;
   }
 }
 
-.table-container{
+.table-container {
   width: 100%;
   overflow-x: auto;
 }
 
-.table-container table{
+.table-container table {
   width: 100%;
   min-width: 650px;
   border-collapse: collapse;

@@ -234,13 +234,17 @@ export default function Home() {
                   <img
                     className="property-image"
                     src={
-                      propertyImages[property.id]?.[0]?.imageUrl?.startsWith(
-                        "http",
-                      )
-                        ? propertyImages[property.id][0].imageUrl
-                        : propertyImages[property.id]?.[0]?.imageUrl
-                          ? `/${propertyImages[property.id][0].imageUrl.replace(/^\/+/, "")}`
-                          : "https://placehold.co/600x400?text=No+Property+Image"
+                      propertyImages[property.id]?.[0]?.imageUrl
+                        ? propertyImages[property.id][0].imageUrl.startsWith(
+                            "http",
+                          )
+                          ? propertyImages[property.id][0].imageUrl
+                          : propertyImages[property.id][0].imageUrl.startsWith(
+                                "/property-images/",
+                              )
+                            ? `http://localhost:8080${propertyImages[property.id][0].imageUrl}`
+                            : `${import.meta.env.BASE_URL}${propertyImages[property.id][0].imageUrl.replace(/^\/+/, "")}`
+                        : "https://placehold.co/600x400?text=No+Property+Image"
                     }
                     alt={property.title}
                   />
