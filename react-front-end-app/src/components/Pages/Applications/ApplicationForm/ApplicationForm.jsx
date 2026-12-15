@@ -222,8 +222,6 @@ export default function ApplicationForm() {
       message: "I am interested in renting this property.",
     };
 
-    console.log("Application data being sent:", applicationData);
-
     try {
       const response = await fetch(
         "http://localhost:8080/rental-applications",
